@@ -91,6 +91,19 @@
     .tab.active { background:var(--primary); color:white; }
     .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .full { grid-column:1/-1; }
+    .tenant-card { border:1px solid var(--line); border-radius:14px; padding:12px; background:#fff; }
+    .tenant-meta { color:var(--muted); font-size:12px; line-height:1.7; }
+    .cash-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+    .cash-summary > div { border-radius:12px; padding:12px; }
+    .income-box { background:#ecfdf5; color:#047857; }
+    .expense-box { background:#fff1f2; color:#be123c; }
+    .balance-box { background:#eef2ff; color:#4338ca; }
+    .cash-filter { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:10px 0; }
+    @media (max-width:640px) {
+      .cash-summary { grid-template-columns:1fr 1fr; }
+      .balance-box { grid-column:1/-1; }
+      .cash-filter { grid-template-columns:1fr; }
+    }
     @media (max-width:900px) {
       .room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .kpis { grid-template-columns:repeat(2,1fr); }
@@ -267,6 +280,31 @@
       <div class="modal-head"><strong id="billTitle">Hóa đơn</strong><button class="close" data-close="billModal" aria-label="Đóng">×</button></div>
       <div id="billContent"></div>
     </div>
+
+    <div id="tenantModal" class="modal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <strong id="tenantModalTitle">Khách thuê</strong>
+          <button class="close" data-close="tenantModal" aria-label="Đóng">×</button>
+        </div>
+        <div id="tenantList" class="stack"></div>
+        <form id="tenantForm" class="form-grid" style="margin-top:12px">
+          <input type="hidden" name="tenantId">
+          <input name="name" class="field" placeholder="Họ tên *" required>
+          <input name="phone" class="field" inputmode="tel" placeholder="Số điện thoại *" required>
+          <input name="cccd" class="field" inputmode="numeric" placeholder="Số CCCD/CMND *" required>
+          <input name="moveIn" class="field" type="date" required>
+          <input name="contractEnd" class="field" type="date" placeholder="Ngày kết thúc hợp đồng">
+          <select name="status" class="field">
+            <option value="living">Đang ở</option>
+            <option value="moved">Đã chuyển đi</option>
+          </select>
+          <input name="deposit" class="field" type="number" min="0" step="10000" placeholder="Tiền cọc (đ)">
+          <textarea name="note" class="field full" rows="2" placeholder="Ghi chú"></textarea>
+          <button class="btn btn-primary full" type="submit">Lưu thông tin khách</button>
+        </form>
+      </div>
+    </div>
   </div>
 
   <div id="printArea" class="hidden"></div>
@@ -283,8 +321,8 @@
       return {
         settings:{brand:'Nhà trọ An Bình',address:'128 Lạch Tray, Hải Phòng',phone:'0909123456',bank:'MBBank',account:'0909123456',accountName:'NGUYEN VAN AN',period:'12/2026',adminPass:'123456',electric:3800,water:20000},
         rooms:[
-          {id:'r1',code:'P101',floor:1,area:25,price:3500000,status:'occupied',tenant:'Nguyễn Minh Tuấn',phone:'0912345001',people:2,bikes:1,deposit:3500000,eOld:1200,eNew:1320,wOld:80,wNew:86,paid:4406000,extras:0,desc:'Phòng tầng 1 thoáng sáng, lối đi riêng, để xe thuận tiện.',amenities:['Máy lạnh','Gác lửng','Kệ bếp','WC riêng'],image:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80'},
-          {id:'r2',code:'P102',floor:1,area:27,price:3800000,status:'occupied',tenant:'Trần Thị Thu Hà',phone:'0912345002',people:2,bikes:1,deposit:3800000,eOld:850,eNew:980,wOld:50,wNew:57,paid:2000000,extras:50000,desc:'Phòng có ban công, đầy đủ nội thất cơ bản.',amenities:['Ban công','Tủ lạnh','Máy lạnh','Nóng lạnh'],image:'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80'},
+          {id:'r1',code:'P101',floor:1,area:25,price:3500000,status:'occupied',tenant:'Nguyễn Minh Tuấn',phone:'0912345001',people:2,bikes:1,deposit:3500000,eOld:1200,eNew:1320,wOld:80,wNew:86,paid:4406000,extras:0,tenants:[{id:'t1',name:'Nguyễn Minh Tuấn',phone:'0912345001',cccd:'031098001234',moveIn:'2026-04-01',contractEnd:'2027-04-01',status:'living',deposit:3500000,note:''}],desc:'Phòng tầng 1 thoáng sáng, lối đi riêng, để xe thuận tiện.',amenities:['Máy lạnh','Gác lửng','Kệ bếp','WC riêng'],image:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80'},
+          {id:'r2',code:'P102',floor:1,area:27,price:3800000,status:'occupied',tenant:'Trần Thị Thu Hà',phone:'0912345002',people:2,bikes:1,deposit:3800000,eOld:850,eNew:980,wOld:50,wNew:57,paid:2000000,extras:50000,tenants:[{id:'t2',name:'Trần Thị Thu Hà',phone:'0912345002',cccd:'031199004567',moveIn:'2026-06-10',contractEnd:'2027-06-10',status:'living',deposit:3800000,note:''}],desc:'Phòng có ban công, đầy đủ nội thất cơ bản.',amenities:['Ban công','Tủ lạnh','Máy lạnh','Nóng lạnh'],image:'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80'},
           {id:'r3',code:'P201',floor:2,area:29,price:4200000,status:'available',tenant:'',phone:'',people:0,bikes:0,deposit:0,eOld:0,eNew:0,wOld:0,wNew:0,paid:0,extras:0,desc:'Phòng góc 2 mặt thoáng, sẵn giường nệm và bàn làm việc.',amenities:['Full nội thất','Ban công','Máy lạnh'],image:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80'},
           {id:'r4',code:'P202',floor:2,area:24,price:3500000,status:'available',tenant:'',phone:'',people:0,bikes:0,deposit:0,eOld:0,eNew:0,wOld:0,wNew:0,paid:0,extras:0,desc:'Phòng mới sơn sửa sạch đẹp, dọn vào ở ngay.',amenities:['Gác lửng','Cửa sổ lớn','Máy lạnh'],image:'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80'},
           {id:'r5',code:'P301',floor:3,area:33,price:4800000,status:'occupied',tenant:'Phạm Quỳnh Anh',phone:'0912345005',people:2,bikes:2,deposit:4800000,eOld:620,eNew:770,wOld:42,wNew:50,paid:0,extras:0,desc:'Studio rộng nhất tòa nhà, có máy giặt riêng.',amenities:['Studio VIP','Máy giặt riêng','Ban công'],image:'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80'}
@@ -294,7 +332,22 @@
     }
     let state=load();
     let currentRoom=null;
-    function load(){try{let d=JSON.parse(localStorage.getItem(STORAGE_KEY));if(d?.rooms&&d?.settings)return d}catch(e){}let d=sample();localStorage.setItem(STORAGE_KEY,JSON.stringify(d));return d}
+    function load(){
+      try{
+        let d=JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(d?.rooms&&d?.settings){
+          d.rooms.forEach(r=>{
+            if(!Array.isArray(r.tenants)){
+              r.tenants=r.tenant?[{id:'t'+r.id,name:r.tenant,phone:r.phone||'',cccd:'',moveIn:'',contractEnd:'',status:'living',deposit:Number(r.deposit)||0,note:''}]:[];
+            }
+          });
+          if(!Array.isArray(d.cash))d.cash=[];
+          d.cash=d.cash.map(c=>({date:c.date||new Date().toISOString().slice(0,10),category:c.category||'Khác',room:c.room||'',method:c.method||'Tiền mặt',...c}));
+          return d;
+        }
+      }catch(e){}
+      let d=sample();localStorage.setItem(STORAGE_KEY,JSON.stringify(d));return d;
+    }
     function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
     function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('show'),2600)}
     function openModal(id){document.getElementById(id).classList.add('open')}
@@ -307,6 +360,10 @@
       const total=occupied?(Number(r.price)+electric+water+service+Number(r.extras||0)):0;
       const paid=Number(r.paid||0);
       return {electric,water,service,total,paid,remaining:Math.max(0,total-paid)};
+    }
+    function getTenants(r){
+      if(Array.isArray(r.tenants))return r.tenants;
+      return r.tenant?[{id:'legacy',name:r.tenant,phone:r.phone||'',cccd:'',moveIn:'',contractEnd:'',status:'living',deposit:Number(r.deposit)||0,note:''}]:[];
     }
     function payCode(r){return 'PT'+r.code.replace(/[^A-Z0-9]/gi,'').toUpperCase()}
     function qr(r,amount){return `https://qr.sepay.vn/img?acc=${encodeURIComponent(state.settings.account)}&bank=${encodeURIComponent(state.settings.bank)}&amount=${Math.round(amount)}&des=${encodeURIComponent(payCode(r))}&template=compact`}
@@ -410,20 +467,127 @@
       const occupied=state.rooms.filter(r=>r.status==='occupied');
       const revenue=occupied.reduce((n,r)=>n+calc(r).total,0),paid=occupied.reduce((n,r)=>n+calc(r).paid,0);
       const expense=state.cash.filter(c=>c.type==='expense').reduce((n,c)=>n+Number(c.amount),0);
+      const income=state.cash.filter(c=>c.type==='income').reduce((n,c)=>n+Number(c.amount),0);
       document.getElementById('tab-dashboard').innerHTML=`<div class="kpis">
         <div class="card kpi"><div class="kpi-label">Doanh thu kỳ</div><div class="kpi-value">${money(revenue)}</div></div>
         <div class="card kpi"><div class="kpi-label">Đã thu</div><div class="kpi-value" style="color:#059669">${money(paid)}</div></div>
         <div class="card kpi"><div class="kpi-label">Công nợ</div><div class="kpi-value" style="color:#dc2626">${money(revenue-paid)}</div></div>
         <div class="card kpi"><div class="kpi-label">Chi phí</div><div class="kpi-value">${money(expense)}</div></div>
+        <div class="card kpi"><div class="kpi-label">Sổ thu thêm</div><div class="kpi-value" style="color:#059669">${money(income)}</div></div>
+        <div class="card kpi"><div class="kpi-label">Số dư sổ quỹ</div><div class="kpi-value" style="color:#4338ca">${money(income-expense)}</div></div>
       </div>`;
-      document.getElementById('tab-rooms').innerHTML=`<div class="card section-inner"><div class="page-title"><h1>Quản lý phòng</h1><button class="btn btn-primary" onclick="addRoom()">+ Thêm phòng</button></div><div class="table-wrap"><table><thead><tr><th>Phòng</th><th>Trạng thái</th><th>Giá</th><th>Khách thuê</th><th></th></tr></thead><tbody>${state.rooms.map(r=>`<tr><td><b>${escapeHtml(r.code)}</b></td><td>${{available:'Còn trống',occupied:'Đã thuê',reserved:'Giữ chỗ'}[r.status]}</td><td>${money(r.price)}</td><td>${escapeHtml(r.tenant||'—')}</td><td><button class="btn btn-light" onclick="editRoom('${r.id}')">Sửa</button></td></tr>`).join('')}</tbody></table></div></div>`;
+      document.getElementById('tab-rooms').innerHTML=`<div class="card section-inner"><div class="page-title"><h1>Quản lý phòng</h1><button class="btn btn-primary" onclick="addRoom()">+ Thêm phòng</button></div><div class="table-wrap"><table><thead><tr><th>Phòng</th><th>Trạng thái</th><th>Giá</th><th>Khách thuê</th><th></th></tr></thead><tbody>${state.rooms.map(r=>{
+        const living=getTenants(r).filter(t=>t.status!=='moved');
+        return `<tr><td><b>${escapeHtml(r.code)}</b></td><td>${{available:'Còn trống',occupied:'Đã thuê',reserved:'Giữ chỗ'}[r.status]}</td><td>${money(r.price)}</td><td>${living.length?living.map(t=>escapeHtml(t.name)).join('<br>'):'—'}${living.length?'':' '}<small style="color:var(--muted)">(${getTenants(r).length} người)</small></td><td><button class="btn btn-light" onclick="editRoom('${r.id}')">Sửa</button> <button class="btn btn-primary" onclick="manageTenants('${r.id}')">Khách/CCCD</button></td></tr>`;
+      }).join('')}</tbody></table></div></div>`;
       document.getElementById('tab-billing').innerHTML=`<div class="card section-inner"><h2>Hóa đơn theo phòng</h2><div class="table-wrap"><table><thead><tr><th>Phòng</th><th>Tổng</th><th>Đã thu</th><th>Còn nợ</th><th></th></tr></thead><tbody>${occupied.map(r=>{const b=calc(r);return `<tr><td><b>${escapeHtml(r.code)}</b></td><td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${money(b.remaining)}</td><td><button class="btn btn-primary" onclick="quickPay('${r.id}')">Thu tiền</button></td></tr>`}).join('')}</tbody></table></div></div>`;
-      document.getElementById('tab-cash').innerHTML=`<div class="card section-inner"><h2>Sổ thu chi</h2><form id="cashForm" class="form-grid"><select name="type" class="field"><option value="expense">Chi</option><option value="income">Thu</option></select><input name="amount" class="field" type="number" min="1000" placeholder="Số tiền" required><input name="note" class="field full" placeholder="Diễn giải" required><button class="btn btn-dark full">Lưu sổ quỹ</button></form><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Loại</th><th>Diễn giải</th><th>Số tiền</th></tr></thead><tbody>${state.cash.map(c=>`<tr><td>${c.type==='income'?'Thu':'Chi'}</td><td>${escapeHtml(c.note)}</td><td>${money(c.amount)}</td></tr>`).join('')}</tbody></table></div></div>`;
+      const cashIncome=state.cash.filter(c=>c.type==='income').reduce((n,c)=>n+Number(c.amount||0),0);
+      const cashExpense=state.cash.filter(c=>c.type==='expense').reduce((n,c)=>n+Number(c.amount||0),0);
+      document.getElementById('tab-cash').innerHTML=`<div class="card section-inner"><h2>Sổ thu chi chi phí</h2>
+        <div class="cash-summary"><div class="income-box"><small>Tổng thu</small><br><b>${money(cashIncome)}</b></div><div class="expense-box"><small>Tổng chi</small><br><b>${money(cashExpense)}</b></div><div class="balance-box"><small>Số dư</small><br><b>${money(cashIncome-cashExpense)}</b></div></div>
+        <form id="cashForm" class="form-grid">
+          <select name="type" class="field" id="cashType"><option value="expense">Khoản chi</option><option value="income">Khoản thu</option></select>
+          <input name="date" class="field" type="date" value="${new Date().toISOString().slice(0,10)}" required>
+          <select name="category" class="field"><option>Điện tổng</option><option>Nước tổng</option><option>Internet</option><option>Sửa chữa & bảo trì</option><option>Vệ sinh & rác</option><option>Thu tiền phòng</option><option>Thu cọc</option><option>Thu khác</option><option>Chi phí khác</option></select>
+          <select name="room" class="field"><option value="">Không gắn phòng</option>${state.rooms.map(r=>`<option value="${escapeHtml(r.code)}">Phòng ${escapeHtml(r.code)}</option>`).join('')}</select>
+          <input name="amount" class="field" type="number" min="1000" step="1000" placeholder="Số tiền (đ) *" required>
+          <select name="method" class="field"><option>Tiền mặt</option><option>Chuyển khoản QR</option><option>Ngân hàng</option></select>
+          <textarea name="note" class="field full" rows="2" placeholder="Diễn giải chi tiết *" required></textarea>
+          <button class="btn btn-dark full">Lưu sổ thu chi</button>
+        </form>
+        <div class="cash-filter"><input id="cashSearch" class="field" placeholder="Tìm diễn giải / phòng"><select id="cashTypeFilter" class="field"><option value="">Tất cả loại</option><option value="income">Chỉ khoản thu</option><option value="expense">Chỉ khoản chi</option></select><input id="cashDateFilter" class="field" type="month"></div>
+        <div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Phòng</th><th>Diễn giải</th><th>Thanh toán</th><th>Số tiền</th><th></th></tr></thead><tbody id="cashRows"></tbody></table></div>
+      </div>`;
       document.getElementById('tab-orders').innerHTML=`<div class="card section-inner"><h2>Đơn đặt phòng</h2>${state.bookings.length?state.bookings.map(b=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(b.roomCode)} · ${escapeHtml(b.name)}</b><br><small>${escapeHtml(b.phone)} · ${escapeHtml(b.date)}</small></div><button class="btn ${b.status==='confirmed'?'btn-light':'btn-primary'}" onclick="approveBooking('${b.id}')">${b.status==='confirmed'?'Đã duyệt':'Duyệt'}</button></div>`).join(''):'<p style="color:var(--muted)">Chưa có đơn.</p>'}<h2>Sự cố</h2>${state.tickets.length?state.tickets.map(t=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(t.room)} · ${escapeHtml(t.title)}</b><br><small>${escapeHtml(t.desc)}</small></div><button class="btn ${t.status==='done'?'btn-light':'btn-rose'}" onclick="resolveTicket('${t.id}')">${t.status==='done'?'Đã xong':'Xử lý'}</button></div>`).join(''):'<p style="color:var(--muted)">Không có sự cố.</p>'}</div>`;
       document.getElementById('tab-settings').innerHTML=`<form id="settingsForm" class="card section-inner form-grid"><h2 class="full" style="margin:0">Cấu hình</h2><input name="brand" class="field" value="${escapeHtml(state.settings.brand)}" placeholder="Tên khu trọ"><input name="phone" class="field" value="${escapeHtml(state.settings.phone)}" placeholder="Hotline"><input name="address" class="field full" value="${escapeHtml(state.settings.address)}" placeholder="Địa chỉ"><input name="bank" class="field" value="${escapeHtml(state.settings.bank)}" placeholder="Ngân hàng"><input name="account" class="field" value="${escapeHtml(state.settings.account)}" placeholder="Số tài khoản"><input name="electric" class="field" type="number" value="${state.settings.electric}" placeholder="Giá điện/kWh"><input name="water" class="field" type="number" value="${state.settings.water}" placeholder="Giá nước/m³"><button class="btn btn-primary full">Lưu cấu hình</button><button type="button" class="btn btn-light full" onclick="exportData()">Xuất sao lưu JSON</button></form>`;
-      const cf=document.getElementById('cashForm');if(cf)cf.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);state.cash.unshift({id:'C'+Date.now(),date:new Date().toISOString().slice(0,10),type:f.get('type'),category:'Khác',amount:Number(f.get('amount')),note:f.get('note').trim()});save();renderAdmin();toast('Đã lưu sổ quỹ')};
+      const cf=document.getElementById('cashForm');
+      if(cf)cf.onsubmit=e=>{
+        e.preventDefault();const f=new FormData(e.target);
+        state.cash.unshift({id:'C'+Date.now(),date:f.get('date'),type:f.get('type'),category:f.get('category'),room:f.get('room'),amount:Number(f.get('amount')),method:f.get('method'),note:f.get('note').trim()});
+        save();renderAdmin();toast('Đã lưu sổ thu chi');
+      };
+      renderCashRows();
       const sf=document.getElementById('settingsForm');if(sf)sf.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);Object.assign(state.settings,{brand:f.get('brand'),phone:f.get('phone'),address:f.get('address'),bank:f.get('bank'),account:f.get('account'),electric:Number(f.get('electric')),water:Number(f.get('water'))});save();renderGuest();renderAdmin();toast('Đã lưu cấu hình')};
     }
+    function renderCashRows(){
+      const search=document.getElementById('cashSearch');
+      const type=document.getElementById('cashTypeFilter');
+      const month=document.getElementById('cashDateFilter');
+      if(!search||!type||!month)return;
+      const draw=()=>{
+        const q=(search.value||'').toLowerCase();
+        const rows=state.cash.filter(c=>{
+          if(type.value&&c.type!==type.value)return false;
+          if(month.value&&String(c.date||'').slice(0,7)!==month.value)return false;
+          return !q||`${c.note||''} ${c.category||''} ${c.room||''}`.toLowerCase().includes(q);
+        });
+        document.getElementById('cashRows').innerHTML=rows.length?rows.map(c=>`<tr>
+          <td>${escapeHtml(c.date||'—')}</td>
+          <td>${c.type==='income'?'<span style="color:#059669;font-weight:800">THU</span>':'<span style="color:#dc2626;font-weight:800">CHI</span>'}</td>
+          <td>${escapeHtml(c.category||'Khác')}</td>
+          <td>${escapeHtml(c.room||'—')}</td>
+          <td>${escapeHtml(c.note||'')}</td>
+          <td>${escapeHtml(c.method||'Tiền mặt')}</td>
+          <td><b>${c.type==='income'?'+':'-'}${money(c.amount)}</b></td>
+          <td><button class="btn btn-light" style="min-height:36px;padding:6px 10px" onclick="deleteCash('${c.id}')">Xóa</button></td>
+        </tr>`).join(''):`<tr><td colspan="8" class="empty" style="padding:24px">Không có giao dịch phù hợp.</td></tr>`;
+      };
+      [search,type,month].forEach(el=>el.oninput=draw);
+      [search,type,month].forEach(el=>el.onchange=draw);
+      draw();
+    }
+    window.deleteCash=id=>{
+      if(confirm('Xóa khoản thu chi này?')){
+        state.cash=state.cash.filter(c=>c.id!==id);
+        save();renderAdmin();toast('Đã xóa giao dịch');
+      }
+    };
+    let tenantRoomId=null;
+    window.manageTenants=id=>{
+      tenantRoomId=id;
+      const r=state.rooms.find(x=>x.id===id);if(!r)return;
+      document.getElementById('tenantModalTitle').textContent=`Khách thuê phòng ${r.code}`;
+      document.getElementById('tenantForm').reset();
+      document.querySelector('#tenantForm [name=tenantId]').value='';
+      document.querySelector('#tenantForm [name=moveIn]').value=new Date().toISOString().slice(0,10);
+      renderTenantList();
+      openModal('tenantModal');
+    };
+    function renderTenantList(){
+      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
+      const tenants=getTenants(r);
+      document.getElementById('tenantList').innerHTML=tenants.length?tenants.map(t=>`<div class="tenant-card">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(t.name)}</b><span style="color:${t.status==='moved'?'#dc2626':'#059669'};font-weight:800">${t.status==='moved'?'Đã chuyển đi':'Đang ở'}</span></div>
+        <div class="tenant-meta">SĐT: ${escapeHtml(t.phone||'—')} · CCCD: ${escapeHtml(t.cccd||'—')}<br>Ở từ: ${escapeHtml(t.moveIn||'—')} · Hết HĐ: ${escapeHtml(t.contractEnd||'—')}<br>Cọc: ${money(t.deposit||0)}${t.note?'<br>'+escapeHtml(t.note):''}</div>
+        <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-light" onclick="editTenant('${t.id}')">Sửa</button><button class="btn btn-rose" onclick="removeTenant('${t.id}')">Xóa</button></div>
+      </div>`).join(''):'<div class="empty card" style="padding:24px">Chưa có khách thuê trong phòng.</div>';
+    }
+    window.editTenant=id=>{
+      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
+      const t=getTenants(r).find(x=>x.id===id);if(!t)return;
+      const f=document.getElementById('tenantForm');
+      f.elements.tenantId.value=t.id;f.elements.name.value=t.name||'';f.elements.phone.value=t.phone||'';f.elements.cccd.value=t.cccd||'';f.elements.moveIn.value=t.moveIn||'';f.elements.contractEnd.value=t.contractEnd||'';f.elements.status.value=t.status||'living';f.elements.deposit.value=t.deposit||0;f.elements.note.value=t.note||'';
+    };
+    window.removeTenant=id=>{
+      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
+      r.tenants=getTenants(r).filter(t=>t.id!==id);
+      r.people=r.tenants.filter(t=>t.status!=='moved').length;
+      save();renderTenantList();renderAdmin();toast('Đã xóa khách khỏi phòng');
+    };
+    document.getElementById('tenantForm').onsubmit=e=>{
+      e.preventDefault();
+      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
+      const f=new FormData(e.target);const id=f.get('tenantId');
+      const data={id:id||'t'+Date.now(),name:f.get('name').trim(),phone:f.get('phone').trim(),cccd:f.get('cccd').trim(),moveIn:f.get('moveIn'),contractEnd:f.get('contractEnd')||'',status:f.get('status'),deposit:Number(f.get('deposit')||0),note:f.get('note').trim()};
+      r.tenants=getTenants(r);
+      const index=r.tenants.findIndex(t=>t.id===id);
+      if(index>=0)r.tenants[index]=data;else r.tenants.push(data);
+      r.people=r.tenants.filter(t=>t.status!=='moved').length;
+      r.tenant=r.tenants.filter(t=>t.status!=='moved').map(t=>t.name).join(', ');
+      r.phone=r.tenants.find(t=>t.status!=='moved')?.phone||r.phone||'';
+      r.deposit=r.tenants.reduce((n,t)=>n+(t.status==='living'?Number(t.deposit||0):0),0);
+      save();e.target.reset();renderTenantList();renderAdmin();toast('Đã lưu thông tin khách thuê');
+    };
     function switchTab(name){
       document.querySelectorAll('[id^="tab-"]').forEach(e=>e.classList.toggle('hidden',e.id!==`tab-${name}`));
       document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.tab===name));
@@ -438,7 +602,7 @@
     window.addRoom=()=>{
       const code=prompt('Mã phòng mới','P4XX');if(!code)return;
       const price=Number(prompt('Giá thuê','3000000')||0);
-      state.rooms.push({id:'r'+Date.now(),code:code.trim().toUpperCase(),floor:4,area:25,price,status:'available',tenant:'',phone:'',people:0,bikes:0,deposit:0,eOld:0,eNew:0,wOld:0,wNew:0,paid:0,extras:0,desc:'Phòng mới',amenities:['Đang cập nhật'],image:''});save();renderGuest();renderAdmin();toast('Đã thêm phòng');
+      state.rooms.push({id:'r'+Date.now(),code:code.trim().toUpperCase(),floor:4,area:25,price,status:'available',tenant:'',phone:'',people:0,bikes:0,deposit:0,eOld:0,eNew:0,wOld:0,wNew:0,paid:0,extras:0,tenants:[],desc:'Phòng mới',amenities:['Đang cập nhật'],image:''});save();renderGuest();renderAdmin();toast('Đã thêm phòng');
     };
     window.editRoom=id=>{
       const r=state.rooms.find(x=>x.id===id);if(!r)return;
