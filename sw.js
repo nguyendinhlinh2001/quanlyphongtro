@@ -1,4 +1,4 @@
-const CACHE = 'qlpt-mobile-v131';
+const CACHE = 'qlpt-mobile-v132';
 const ASSETS = ['./index.html', './manifest.json', './jszip.min.js'];
 
 self.addEventListener('install', event => {

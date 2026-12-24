@@ -117,6 +117,11 @@
     @media (max-width:640px) {
       .topbar { height:58px; }
       .topbar-inner { height:58px; }
+      #adminApp .topbar-inner { gap:6px; }
+      #adminApp .topbar-inner > .brand { max-width:58px; }
+      #adminApp .topbar-inner > .brand span:last-child { display:none; }
+      #adminApp .topbar-inner > div:last-child { flex:1; justify-content:flex-end; }
+      #adminApp .topbar-inner .btn { padding:8px 9px; font-size:12px; white-space:nowrap; }
       main { padding:10px 10px calc(88px + env(safe-area-inset-bottom)); }
       .clock { display:none; }
       .toolbar { grid-template-columns:1fr 1fr; padding:8px; }
@@ -149,7 +154,7 @@
         <div class="brand">
           <span class="brand-mark">⌂</span>
           <span class="brand-name" id="brandName">Quản lý phòng trọ</span>
-          <span class="version-chip">v1.3.1</span>
+          <span class="version-chip">v1.3.2</span>
         </div>
         <div class="clock" id="clock">--:--:--</div>
       </div>
