@@ -149,7 +149,7 @@
         <div class="brand">
           <span class="brand-mark">⌂</span>
           <span class="brand-name" id="brandName">Quản lý phòng trọ</span>
-          <span class="version-chip">v1.3.0</span>
+          <span class="version-chip">v1.3.1</span>
         </div>
         <div class="clock" id="clock">--:--:--</div>
       </div>
@@ -439,7 +439,13 @@
       }).join(''):`<div class="card empty">Không tìm thấy phòng phù hợp</div>`;
     }
     window.openRoom=function(id,booking=false){
-      currentRoom=state.rooms.find(r=>r.id===id);if(!currentRoom)return;
+      currentRoom=state.rooms.find(r=>r.id===id);
+      if(!currentRoom)return;
+      if(booking){
+        closeModal('roomModal');
+        openBooking();
+        return;
+      }
       document.getElementById('modalRoomName').textContent='Phòng '+currentRoom.code;
       document.getElementById('modalRoomPrice').textContent=money(currentRoom.price)+' / tháng';
       const images=(currentRoom.images&&currentRoom.images.length)?currentRoom.images:(currentRoom.image?[currentRoom.image]:[FALLBACK]);
@@ -450,7 +456,7 @@
         ...videos.map(src=>`<button style="padding:0;border:0;background:none" onclick="showRoomMedia('${escapeHtml(src)}','video')"><video src="${escapeHtml(src)}" muted></video></button>`)
       ].join('');
       document.getElementByById('modalRoomMeta').innerHTML=`<b>${escapeHtml(currentRoom.desc)}</b><p>${escapeHtml(currentRoom.amenities.join(' · '))}</p><small>Tầng ${currentRoom.floor} · ${currentRoom.area} m²</small>`;
-      openModal('roomModal');if(booking)openBooking();
+      openModal('roomModal');
     }
     window.showRoomMedia=(src,type)=>{
       document.getElementById('modalRoomMainMedia').innerHTML=type==='video'
@@ -459,8 +465,10 @@
     };
     function openBooking(){
       if(!currentRoom)return;
+      closeModal('roomModal');
       document.getElementById('bookingTitle').textContent='Đặt/cọc phòng '+currentRoom.code;
       const today=new Date().toISOString().slice(0,10);document.querySelector('#bookingForm [name=date]').value=today;
+      document.querySelector('#bookingForm [name=purpose]').value='deposit';
       openModal('bookingModal');
     }
     document.getElementById('modalBooking').onclick=openBooking;
