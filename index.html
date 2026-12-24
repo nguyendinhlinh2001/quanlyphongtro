@@ -9,6 +9,7 @@
   <meta name="description" content="Ứng dụng quản lý phòng trọ, hóa đơn và thanh toán">
   <title>Quản lý phòng trọ</title>
   <link rel="manifest" href="./manifest.json">
+  <script src="./jszip.min.js"></script>
   <style>
     :root {
       --bg:#f3f5f8; --card:#fff; --ink:#162033; --muted:#6b7280;
@@ -99,6 +100,10 @@
     .expense-box { background:#fff1f2; color:#be123c; }
     .balance-box { background:#eef2ff; color:#4338ca; }
     .cash-filter { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:10px 0; }
+    .media-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+    .media-strip img,.media-strip video { width:100%; height:90px; object-fit:cover; border-radius:10px; border:2px solid transparent; background:#e5e7eb; }
+    .media-strip .active { border-color:var(--green); }
+    .contract-box { border:1px dashed #94a3b8; border-radius:14px; padding:14px; background:#f8fafc; }
     @media (max-width:640px) {
       .cash-summary { grid-template-columns:1fr 1fr; }
       .balance-box { grid-column:1/-1; }
@@ -240,7 +245,10 @@
         <button class="close" data-close="roomModal" aria-label="Đóng">×</button>
       </div>
       <div class="detail-grid">
-        <img id="modalRoomImage" class="detail-img" alt="Ảnh phòng">
+        <div>
+          <div id="modalRoomMainMedia"></div>
+          <div id="modalRoomMediaStrip" class="media-strip"></div>
+        </div>
         <div class="stack">
           <div id="modalRoomMeta" class="card section-inner"></div>
           <button id="modalBooking" class="btn btn-primary">Đặt phòng / cọc</button>
@@ -256,6 +264,7 @@
       <form id="bookingForm" class="form-grid">
         <input name="name" class="field" placeholder="Họ tên *" required>
         <input name="phone" class="field" inputmode="tel" placeholder="Số điện thoại *" required>
+        <select name="purpose" class="field"><option value="view">Hẹn xem phòng</option><option value="deposit">Đặt cọc giữ phòng</option></select>
         <input name="date" class="field" type="date" required>
         <input name="amount" class="field" type="number" min="0" step="10000" placeholder="Tiền cọc (đ)" value="1000000">
         <button class="btn btn-primary full" type="submit">Gửi yêu cầu đặt phòng</button>
@@ -280,6 +289,7 @@
       <div class="modal-head"><strong id="billTitle">Hóa đơn</strong><button class="close" data-close="billModal" aria-label="Đóng">×</button></div>
       <div id="billContent"></div>
     </div>
+  </div>
 
     <div id="tenantModal" class="modal" role="dialog" aria-modal="true">
       <div class="modal-card">
@@ -293,6 +303,9 @@
           <input name="name" class="field" placeholder="Họ tên *" required>
           <input name="phone" class="field" inputmode="tel" placeholder="Số điện thoại *" required>
           <input name="cccd" class="field" inputmode="numeric" placeholder="Số CCCD/CMND *" required>
+          <input name="birthDate" class="field" type="date" required>
+          <input name="birthPlace" class="field" placeholder="Quê quán">
+          <input name="address" class="field full" placeholder="Địa chỉ thường trú">
           <input name="moveIn" class="field" type="date" required>
           <input name="contractEnd" class="field" type="date" placeholder="Ngày kết thúc hợp đồng">
           <select name="status" class="field">
@@ -303,6 +316,28 @@
           <textarea name="note" class="field full" rows="2" placeholder="Ghi chú"></textarea>
           <button class="btn btn-primary full" type="submit">Lưu thông tin khách</button>
         </form>
+      </div>
+    </div>
+
+  <div id="contractModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>Lập hợp đồng thuê phòng</strong>
+        <button class="close" data-close="contractModal" aria-label="Đóng">×</button>
+      </div>
+      <div class="stack">
+        <div class="contract-box">
+          <b>Mẫu hợp đồng chủ trọ</b>
+          <p id="contractTemplateStatus" style="color:var(--muted);font-size:12px">Chưa tải mẫu hợp đồng</p>
+          <input id="contractTemplateFile" class="field" type="file" accept=".docx,.html,.txt">
+          <small>Hỗ trợ placeholder: [HO_TEN], [NGAY_SINH], [QUE_QUAN], [DIA_CHI], [DIEN_THOAI], [CCCD], [PHONG], [GIA_THUE], [NGAY_O], [NGAY_KET_THUC].</small>
+        </div>
+        <div class="form-grid">
+          <select id="contractRoom" class="field"></select>
+          <select id="contractTenant" class="field"></select>
+        </div>
+        <button class="btn btn-primary" onclick="generateContract()">Tải hợp đồng đã điền</button>
+        <button class="btn btn-dark" onclick="exportTenantsExcel()">Xuất Excel danh sách khách</button>
       </div>
     </div>
   </div>
@@ -319,7 +354,7 @@
 
     function sample(){
       return {
-        settings:{brand:'Nhà trọ An Bình',address:'128 Lạch Tray, Hải Phòng',phone:'0909123456',bank:'MBBank',account:'0909123456',accountName:'NGUYEN VAN AN',period:'12/2026',adminPass:'123456',electric:3800,water:20000},
+        settings:{brand:'Nhà trọ An Bình',address:'128 Lạch Tray, Hải Phòng',phone:'0909123456',bank:'MBBank',account:'0909123456',accountName:'NGUYEN VAN AN',period:'12/2026',adminPass:'123456',electric:3800,water:20000,contractTemplate:null,contractTemplateName:''},
         rooms:[
           {id:'r1',code:'P101',floor:1,area:25,price:3500000,status:'occupied',tenant:'Nguyễn Minh Tuấn',phone:'0912345001',people:2,bikes:1,deposit:3500000,eOld:1200,eNew:1320,wOld:80,wNew:86,paid:4406000,extras:0,tenants:[{id:'t1',name:'Nguyễn Minh Tuấn',phone:'0912345001',cccd:'031098001234',moveIn:'2026-04-01',contractEnd:'2027-04-01',status:'living',deposit:3500000,note:''}],desc:'Phòng tầng 1 thoáng sáng, lối đi riêng, để xe thuận tiện.',amenities:['Máy lạnh','Gác lửng','Kệ bếp','WC riêng'],image:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80'},
           {id:'r2',code:'P102',floor:1,area:27,price:3800000,status:'occupied',tenant:'Trần Thị Thu Hà',phone:'0912345002',people:2,bikes:1,deposit:3800000,eOld:850,eNew:980,wOld:50,wNew:57,paid:2000000,extras:50000,tenants:[{id:'t2',name:'Trần Thị Thu Hà',phone:'0912345002',cccd:'031199004567',moveIn:'2026-06-10',contractEnd:'2027-06-10',status:'living',deposit:3800000,note:''}],desc:'Phòng có ban công, đầy đủ nội thất cơ bản.',amenities:['Ban công','Tủ lạnh','Máy lạnh','Nóng lạnh'],image:'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80'},
@@ -336,10 +371,15 @@
       try{
         let d=JSON.parse(localStorage.getItem(STORAGE_KEY));
         if(d?.rooms&&d?.settings){
+          d.settings.contractTemplate=d.settings.contractTemplate||null;
+          d.settings.contractTemplateName=d.settings.contractTemplateName||'';
           d.rooms.forEach(r=>{
+            if(!Array.isArray(r.images))r.images=r.image?[r.image]:[];
+            if(!Array.isArray(r.videos))r.videos=[];
             if(!Array.isArray(r.tenants)){
               r.tenants=r.tenant?[{id:'t'+r.id,name:r.tenant,phone:r.phone||'',cccd:'',moveIn:'',contractEnd:'',status:'living',deposit:Number(r.deposit)||0,note:''}]:[];
             }
+            r.tenants=r.tenants.map(t=>({...t,birthDate:t.birthDate||'',birthPlace:t.birthPlace||'',address:t.address||''}));
           });
           if(!Array.isArray(d.cash))d.cash=[];
           d.cash=d.cash.map(c=>({date:c.date||new Date().toISOString().slice(0,10),category:c.category||'Khác',room:c.room||'',method:c.method||'Tiền mặt',...c}));
@@ -367,6 +407,11 @@
     }
     function payCode(r){return 'PT'+r.code.replace(/[^A-Z0-9]/gi,'').toUpperCase()}
     function qr(r,amount){return `https://qr.sepay.vn/img?acc=${encodeURIComponent(state.settings.account)}&bank=${encodeURIComponent(state.settings.bank)}&amount=${Math.round(amount)}&des=${encodeURIComponent(payCode(r))}&template=compact`}
+    window.copyPaymentInfo=(roomCode,amount)=>{
+      const text=`Thanh toán phòng ${roomCode}\nSố tiền: ${money(amount)}\n${state.settings.bank} - ${state.settings.account}\nNội dung: ${payCode({code:roomCode})}`;
+      if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('Đã copy thông tin thanh toán')).catch(()=>toast(text));
+      else toast(text);
+    };
 
     function renderGuest(){
       document.getElementById('brandName').textContent=state.settings.brand;
@@ -395,10 +440,21 @@
       currentRoom=state.rooms.find(r=>r.id===id);if(!currentRoom)return;
       document.getElementById('modalRoomName').textContent='Phòng '+currentRoom.code;
       document.getElementById('modalRoomPrice').textContent=money(currentRoom.price)+' / tháng';
-      document.getElementById('modalRoomImage').src=currentRoom.image||FALLBACK;
+      const images=(currentRoom.images&&currentRoom.images.length)?currentRoom.images:(currentRoom.image?[currentRoom.image]:[FALLBACK]);
+      const videos=Array.isArray(currentRoom.videos)?currentRoom.videos:[];
+      document.getElementById('modalRoomMainMedia').innerHTML=`<img class="detail-img" src="${escapeHtml(images[0])}" onerror="this.src='${FALLBACK}'" alt="Ảnh phòng ${escapeHtml(currentRoom.code)}">`;
+      document.getElementById('modalRoomMediaStrip').innerHTML=[
+        ...images.map((src,i)=>`<button class="media-strip" style="padding:0;display:block;border:0;background:none" onclick="showRoomMedia('${escapeHtml(src)}','image')"><img src="${escapeHtml(src)}" onerror="this.src='${FALLBACK}'" alt="Ảnh ${i+1}"></button>`),
+        ...videos.map(src=>`<button style="padding:0;border:0;background:none" onclick="showRoomMedia('${escapeHtml(src)}','video')"><video src="${escapeHtml(src)}" muted></video></button>`)
+      ].join('');
       document.getElementByById('modalRoomMeta').innerHTML=`<b>${escapeHtml(currentRoom.desc)}</b><p>${escapeHtml(currentRoom.amenities.join(' · '))}</p><small>Tầng ${currentRoom.floor} · ${currentRoom.area} m²</small>`;
       openModal('roomModal');if(booking)openBooking();
     }
+    window.showRoomMedia=(src,type)=>{
+      document.getElementById('modalRoomMainMedia').innerHTML=type==='video'
+        ?`<video class="detail-img" src="${escapeHtml(src)}" controls playsinline></video>`
+        :`<img class="detail-img" src="${escapeHtml(src)}" onerror="this.src='${FALLBACK}'" alt="Ảnh phòng">`;
+    };
     function openBooking(){
       if(!currentRoom)return;
       document.getElementById('bookingTitle').textContent='Đặt/cọc phòng '+currentRoom.code;
@@ -414,13 +470,13 @@
         <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Điện nước & dịch vụ</span><b>${money(b.electric+b.water+b.service+b.extras)}</b></div>
         <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Đã thanh toán</span><b>${money(b.paid)}</b></div>
         <div style="display:flex;justify-content:space-between;font-size:18px"><b>Còn nợ</b><b style="color:#dc2626">${money(b.remaining)}</b></div>
-        ${b.remaining>0?`<img class="qr" src="${qr(currentRoom,b.remaining)}" alt="QR thanh toán"><p style="text-align:center;font-size:13px">${escapeHtml(state.settings.bank)} · ${escapeHtml(state.settings.account)}<br><b>${payCode(currentRoom)}</b></p>`:'<p style="text-align:center;color:#15803d;font-weight:800">Đã thanh toán đủ</p>'}
+        ${b.remaining>0?`<div style="text-align:center;background:#eff6ff;border-radius:14px;padding:12px;margin-top:10px"><div style="font-weight:800;color:#1d4ed8">Thanh toán SePay - Phòng ${escapeHtml(currentRoom.code)}</div><div style="font-size:18px;font-weight:850;margin:6px 0">${money(b.remaining)}</div><img class="qr" src="${qr(currentRoom,b.remaining)}" alt="QR thanh toán SePay"><p style="font-size:13px">${escapeHtml(state.settings.bank)} · ${escapeHtml(state.settings.account)}<br>Nội dung: <b>${payCode(currentRoom)}</b></p><button class="btn btn-dark" onclick="copyPaymentInfo('${escapeHtml(currentRoom.code)}',${b.remaining})">Copy thông tin thanh toán</button></div>`:'<p style="text-align:center;color:#15803d;font-weight:800">Đã thanh toán đủ</p>'}
       </div>`:'<div class="empty">Phòng chưa có hóa đơn hàng tháng</div>';
       openModal('billModal');
     };
     document.getElementById('bookingForm').onsubmit=e=>{
       e.preventDefault();const f=new FormData(e.target);
-      state.bookings.unshift({id:'B'+Date.now(),roomId:currentRoom.id,roomCode:currentRoom.code,name:f.get('name').trim(),phone:f.get('phone').trim(),date:f.get('date'),amount:Number(f.get('amount')||0),status:'pending'});
+      state.bookings.unshift({id:'B'+Date.now(),roomId:currentRoom.id,roomCode:currentRoom.code,name:f.get('name').trim(),phone:f.get('phone').trim(),purpose:f.get('purpose'),date:f.get('date'),amount:Number(f.get('amount')||0),status:'pending'});
       save();closeModal('bookingModal');closeModal('roomModal');e.target.reset();toast('Đã gửi yêu cầu đặt phòng');
     };
     document.getElementById('ticketForm').onsubmit=e=>{
@@ -498,8 +554,8 @@
         <div class="cash-filter"><input id="cashSearch" class="field" placeholder="Tìm diễn giải / phòng"><select id="cashTypeFilter" class="field"><option value="">Tất cả loại</option><option value="income">Chỉ khoản thu</option><option value="expense">Chỉ khoản chi</option></select><input id="cashDateFilter" class="field" type="month"></div>
         <div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Phòng</th><th>Diễn giải</th><th>Thanh toán</th><th>Số tiền</th><th></th></tr></thead><tbody id="cashRows"></tbody></table></div>
       </div>`;
-      document.getElementById('tab-orders').innerHTML=`<div class="card section-inner"><h2>Đơn đặt phòng</h2>${state.bookings.length?state.bookings.map(b=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(b.roomCode)} · ${escapeHtml(b.name)}</b><br><small>${escapeHtml(b.phone)} · ${escapeHtml(b.date)}</small></div><button class="btn ${b.status==='confirmed'?'btn-light':'btn-primary'}" onclick="approveBooking('${b.id}')">${b.status==='confirmed'?'Đã duyệt':'Duyệt'}</button></div>`).join(''):'<p style="color:var(--muted)">Chưa có đơn.</p>'}<h2>Sự cố</h2>${state.tickets.length?state.tickets.map(t=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(t.room)} · ${escapeHtml(t.title)}</b><br><small>${escapeHtml(t.desc)}</small></div><button class="btn ${t.status==='done'?'btn-light':'btn-rose'}" onclick="resolveTicket('${t.id}')">${t.status==='done'?'Đã xong':'Xử lý'}</button></div>`).join(''):'<p style="color:var(--muted)">Không có sự cố.</p>'}</div>`;
-      document.getElementById('tab-settings').innerHTML=`<form id="settingsForm" class="card section-inner form-grid"><h2 class="full" style="margin:0">Cấu hình</h2><input name="brand" class="field" value="${escapeHtml(state.settings.brand)}" placeholder="Tên khu trọ"><input name="phone" class="field" value="${escapeHtml(state.settings.phone)}" placeholder="Hotline"><input name="address" class="field full" value="${escapeHtml(state.settings.address)}" placeholder="Địa chỉ"><input name="bank" class="field" value="${escapeHtml(state.settings.bank)}" placeholder="Ngân hàng"><input name="account" class="field" value="${escapeHtml(state.settings.account)}" placeholder="Số tài khoản"><input name="electric" class="field" type="number" value="${state.settings.electric}" placeholder="Giá điện/kWh"><input name="water" class="field" type="number" value="${state.settings.water}" placeholder="Giá nước/m³"><button class="btn btn-primary full">Lưu cấu hình</button><button type="button" class="btn btn-light full" onclick="exportData()">Xuất sao lưu JSON</button></form>`;
+      document.getElementById('tab-orders').innerHTML=`<div class="card section-inner"><h2>Đơn đặt phòng / hẹn xem / cọc</h2>${state.bookings.length?state.bookings.map(b=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(b.roomCode)} · ${escapeHtml(b.name)}</b><br><small>${b.purpose==='deposit'?'Đặt cọc':'Hẹn xem phòng'} · ${escapeHtml(b.phone)} · ${escapeHtml(b.date)}${b.amount?` · Cọc ${money(b.amount)}`:''}</small></div><button class="btn ${b.status==='confirmed'?'btn-light':'btn-primary'}" onclick="approveBooking('${b.id}')">${b.status==='confirmed'?'Đã duyệt':'Duyệt'}</button></div>`).join(''):'<p style="color:var(--muted)">Chưa có đơn.</p>'}<h2>Sự cố</h2>${state.tickets.length?state.tickets.map(t=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(t.room)} · ${escapeHtml(t.title)}</b><br><small>${escapeHtml(t.desc)}</small></div><button class="btn ${t.status==='done'?'btn-light':'btn-rose'}" onclick="resolveTicket('${t.id}')">${t.status==='done'?'Đã xong':'Xử lý'}</button></div>`).join(''):'<p style="color:var(--muted)">Không có sự cố.</p>'}</div>`;
+      document.getElementById('tab-settings').innerHTML=`<form id="settingsForm" class="card section-inner form-grid"><h2 class="full" style="margin:0">Cấu hình</h2><input name="brand" class="field" value="${escapeHtml(state.settings.brand)}" placeholder="Tên khu trọ"><input name="phone" class="field" value="${escapeHtml(state.settings.phone)}" placeholder="Hotline"><input name="address" class="field full" value="${escapeHtml(state.settings.address)}" placeholder="Địa chỉ"><input name="bank" class="field" value="${escapeHtml(state.settings.bank)}" placeholder="Ngân hàng"><input name="account" class="field" value="${escapeHtml(state.settings.account)}" placeholder="Số tài khoản"><input name="electric" class="field" type="number" value="${state.settings.electric}" placeholder="Giá điện/kWh"><input name="water" class="field" type="number" value="${state.settings.water}" placeholder="Giá nước/m³"><button class="btn btn-primary full">Lưu cấu hình</button><button type="button" class="btn btn-dark full" onclick="openContractModal()">Hợp đồng & Excel khách thuê</button><button type="button" class="btn btn-light full" onclick="exportData()">Xuất sao lưu JSON</button></form>`;
       const cf=document.getElementById('cashForm');
       if(cf)cf.onsubmit=e=>{
         e.preventDefault();const f=new FormData(e.target);
@@ -509,6 +565,90 @@
       renderCashRows();
       const sf=document.getElementById('settingsForm');if(sf)sf.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);Object.assign(state.settings,{brand:f.get('brand'),phone:f.get('phone'),address:f.get('address'),bank:f.get('bank'),account:f.get('account'),electric:Number(f.get('electric')),water:Number(f.get('water'))});save();renderGuest();renderAdmin();toast('Đã lưu cấu hình')};
     }
+    window.openContractModal=()=>{
+      document.getElementById('contractRoom').innerHTML=state.rooms.map(r=>`<option value="${r.id}">Phòng ${escapeHtml(r.code)}</option>`).join('');
+      updateContractTenants();
+      document.getElementById('contractTemplateStatus').textContent=state.settings.contractTemplateName
+        ?`Đã tải mẫu: ${escapeHtml(state.settings.contractTemplateName)}`
+        :'Chưa tải mẫu hợp đồng';
+      openModal('contractModal');
+    };
+    function updateContractTenants(){
+      const r=state.rooms.find(x=>x.id===document.getElementById('contractRoom').value)||state.rooms[0];
+      if(!r)return;
+      const tenants=getTenants(r);
+      document.getElementById('contractTenant').innerHTML=tenants.length
+        ?tenants.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} - CCCD ${escapeHtml(t.cccd||'—')}</option>`).join('')
+        :'<option value="">Chưa có khách thuê</option>';
+    }
+    document.addEventListener('change',e=>{
+      if(e.target&&e.target.id==='contractRoom')updateContractTenants();
+      if(e.target&&e.target.id==='contractTemplateFile'){
+        const file=e.target.files[0];if(!file)return;
+        const reader=new FileReader();
+        reader.onload=ev=>{
+          state.settings.contractTemplate={name:file.name,type:file.type,base64:ev.target.result};
+          state.settings.contractTemplateName=file.name;save();
+          document.getElementById('contractTemplateStatus').textContent=`Đã tải mẫu: ${escapeHtml(file.name)}`;
+          toast('Đã lưu mẫu hợp đồng');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+    function contractValues(r,t){
+      return {
+        '[HO_TEN]':t.name||'', '[NGAY_SINH]':t.birthDate||'', '[QUE_QUAN]':t.birthPlace||'', '[DIA_CHI]':t.address||'',
+        '[DIEN_THOAI]':t.phone||'', '[CCCD]':t.cccd||'', '[PHONG]':r.code||'', '[GIA_THUE]':money(r.price),
+        '[NGAY_O]':t.moveIn||'', '[NGAY_KET_THUC]':t.contractEnd||'', '[TEN_KHU_TRO]':state.settings.brand||'',
+        '[CHU_TRO]':'', '[DIA_CHI_KHU_TRO]':state.settings.address||''
+      };
+    }
+    function replaceContractPlaceholders(text,values){
+      let out=text;
+      Object.entries(values).forEach(([key,value])=>{out=out.split(key).join(String(value));});
+      return out;
+    }
+    window.generateContract=async()=>{
+      const r=state.rooms.find(x=>x.id===document.getElementById('contractRoom').value);
+      const tenantId=document.getElementById('contractTenant').value;
+      const t=r&&getTenants(r).find(x=>x.id===tenantId);
+      if(!r||!t)return toast('Hãy chọn phòng và khách thuê','err');
+      const template=state.settings.contractTemplate;
+      if(!template)return toast('Hãy tải mẫu hợp đồng trước');
+      const values=contractValues(r,t);
+      if(template.name.toLowerCase().endsWith('.docx')&&window.JSZip){
+        try{
+          const base64=template.base64.split(',')[1];
+          const zip=await JSZip.loadAsync(base64,{base64:true});
+          const doc=zip.file('word/document.xml');
+          if(!doc)return toast('Mẫu DOCX không hợp lệ','err');
+          const xml=await doc.async('text');
+          zip.file('word/document.xml',replaceContractPlaceholders(xml,values));
+          const blob=await zip.generateAsync({type:'blob'});
+          const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Hop-dong-${r.code}-${t.name}.docx`;a.click();
+          toast('Đã tải hợp đồng DOCX');
+        }catch(e){toast('Không thể xửn mẫu DOCX','err')}
+      }else{
+        let text='';
+        if(template.base64.startsWith('data:')){
+          text=decodeURIComponent(template.base64.split(',')[1].split('').map(c=>c).join(''));
+          try{text=atob(template.base64.split(',')[1])}catch(e){}
+        }
+        text=replaceContractPlaceholders(text,values);
+        if(!text||text===template.base64)text=replaceContractPlaceholders(`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nHỢP ĐỒNG THUÊ PHÒNG\n\nHọ tên: [HO_TEN]\nNgày sinh: [NGAY_SINH]\nQuê quán: [QUE_QUAN]\nĐịa chỉ: [DIA_CHI]\nSố điện thoại: [DIEN_THOAI]\nCCCD: [CCCD]\nPhòng: [PHONG]\nGiá thuê: [GIA_THUE]\nNgày ở: [NGAY_O]\nNgày kết thúc: [NGAY_KET_THUC]`,values);
+        const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Hop-dong-${r.code}-${t.name}.txt`;a.click();
+        toast('Đã tải hợp đồng');
+      }
+    };
+    window.exportTenantsExcel=()=>{
+      const rows=[['Phòng','Họ tên','Ngày sinh','Quê quán','Địa chỉ','Số điện thoại','CCCD','Ngày bắt đầu','Ngày kết thúc','Tiền cọc','Trạng thái','Ghi chú']];
+      state.rooms.forEach(r=>getTenants(r).forEach(t=>rows.push([r.code,t.name,t.birthDate||'',t.birthPlace||'',t.address||'',t.phone||'',t.cccd||'',t.moveIn||'',t.contractEnd||'',t.deposit||0,t.status==='moved'?'Đã chuyển đi':'Đang ở',t.note||''])));
+      const csv='\uFEFF'+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='danh-sach-khach-thue.csv';a.click();
+      toast('Đã xuất Excel CSV');
+    };
     function renderCashRows(){
       const search=document.getElementById('cashSearch');
       const type=document.getElementById('cashTypeFilter');
@@ -558,7 +698,7 @@
       const tenants=getTenants(r);
       document.getElementById('tenantList').innerHTML=tenants.length?tenants.map(t=>`<div class="tenant-card">
         <div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(t.name)}</b><span style="color:${t.status==='moved'?'#dc2626':'#059669'};font-weight:800">${t.status==='moved'?'Đã chuyển đi':'Đang ở'}</span></div>
-        <div class="tenant-meta">SĐT: ${escapeHtml(t.phone||'—')} · CCCD: ${escapeHtml(t.cccd||'—')}<br>Ở từ: ${escapeHtml(t.moveIn||'—')} · Hết HĐ: ${escapeHtml(t.contractEnd||'—')}<br>Cọc: ${money(t.deposit||0)}${t.note?'<br>'+escapeHtml(t.note):''}</div>
+        <div class="tenant-meta">SĐT: ${escapeHtml(t.phone||'—')} · CCCD: ${escapeHtml(t.cccd||'—')}<br>Sinh: ${escapeHtml(t.birthDate||'—')} · Quê: ${escapeHtml(t.birthPlace||'—')}<br>Địa chỉ: ${escapeHtml(t.address||'—')}<br>Ở từ: ${escapeHtml(t.moveIn||'—')} · Hết HĐ: ${escapeHtml(t.contractEnd||'—')}<br>Cọc: ${money(t.deposit||0)}${t.note?'<br>'+escapeHtml(t.note):''}</div>
         <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-light" onclick="editTenant('${t.id}')">Sửa</button><button class="btn btn-rose" onclick="removeTenant('${t.id}')">Xóa</button></div>
       </div>`).join(''):'<div class="empty card" style="padding:24px">Chưa có khách thuê trong phòng.</div>';
     }
@@ -567,6 +707,9 @@
       const t=getTenants(r).find(x=>x.id===id);if(!t)return;
       const f=document.getElementById('tenantForm');
       f.elements.tenantId.value=t.id;f.elements.name.value=t.name||'';f.elements.phone.value=t.phone||'';f.elements.cccd.value=t.cccd||'';f.elements.moveIn.value=t.moveIn||'';f.elements.contractEnd.value=t.contractEnd||'';f.elements.status.value=t.status||'living';f.elements.deposit.value=t.deposit||0;f.elements.note.value=t.note||'';
+      if(f.elements.birthDate)f.elements.birthDate.value=t.birthDate||'';
+      if(f.elements.birthPlace)f.elements.birthPlace.value=t.birthPlace||'';
+      if(f.elements.address)f.elements.address.value=t.address||'';
     };
     window.removeTenant=id=>{
       const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
@@ -578,7 +721,7 @@
       e.preventDefault();
       const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
       const f=new FormData(e.target);const id=f.get('tenantId');
-      const data={id:id||'t'+Date.now(),name:f.get('name').trim(),phone:f.get('phone').trim(),cccd:f.get('cccd').trim(),moveIn:f.get('moveIn'),contractEnd:f.get('contractEnd')||'',status:f.get('status'),deposit:Number(f.get('deposit')||0),note:f.get('note').trim()};
+      const data={id:id||'t'+Date.now(),name:f.get('name').trim(),phone:f.get('phone').trim(),cccd:f.get('cccd').trim(),birthDate:f.get('birthDate')||'',birthPlace:f.get('birthPlace')||'',address:f.get('address')||'',moveIn:f.get('moveIn'),contractEnd:f.get('contractEnd')||'',status:f.get('status'),deposit:Number(f.get('deposit')||0),note:f.get('note').trim()};
       r.tenants=getTenants(r);
       const index=r.tenants.findIndex(t=>t.id===id);
       if(index>=0)r.tenants[index]=data;else r.tenants.push(data);
@@ -608,6 +751,10 @@
       const r=state.rooms.find(x=>x.id===id);if(!r)return;
       const price=prompt('Giá thuê',r.price);if(price!==null){r.price=Math.max(0,Number(price)||0)}
       const status=prompt('Trạng thái: available, reserved, occupied',r.status);if(status&&['available','reserved','occupied'].includes(status))r.status=status;
+      const images=prompt('Link ảnh phòng (mỗi link cách nhau bằng dấu phẩy)',(r.images||[]).join(','));
+      if(images!==null)r.images=images.split(',').map(s=>s.trim()).filter(Boolean);
+      const videos=prompt('Link video phòng (mỗi link cách nhau bằng dấu phẩy)',(r.videos||[]).join(','));
+      if(videos!==null)r.videos=videos.split(',').map(s=>s.trim()).filter(Boolean);
       save();renderGuest();renderAdmin();toast('Đã cập nhật phòng');
     };
     window.exportData=()=>{
