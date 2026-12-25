@@ -1,5 +1,5 @@
-const CACHE = 'qlpt-internal-v140-ios-safe-area1';
-const ASSETS = ['./index.html', './manifest.json'];
+const CACHE = 'qlpt-production-supabase-v1';
+const ASSETS = ['./index.html', './manifest.json', './supabase-config.js', './supabase-app.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
