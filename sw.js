@@ -1,5 +1,5 @@
-const CACHE = 'qlpt-mobile-v136';
-const ASSETS = ['./index.html', './manifest.json', './jszip.min.js'];
+const CACHE = 'qlpt-internal-v140';
+const ASSETS = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

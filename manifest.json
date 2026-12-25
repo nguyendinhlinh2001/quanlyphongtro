@@ -1,9 +1,9 @@
 {
   "name": "Quản lý phòng trọ",
-  "short_name": "QL Phòng trọ",
+  "short_name": "QL Phòng Trọ",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f3f5f8",
-  "theme_color": "#0f172a",
+  "background_color": "#f4f6f9",
+  "theme_color": "#111827",
   "icons": []
 }

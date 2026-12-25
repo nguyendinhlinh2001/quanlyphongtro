@@ -3,833 +3,538 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#111827">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <meta name="description" content="Ứng dụng quản lý phòng trọ, hóa đơn và thanh toán">
-  <title>Quản lý phòng trọ</title>
+  <meta name="description" content="Ứng dụng quản lý nội bộ phòng trọ">
+  <title>Quản Lý Phòng Trọ • v1.4.0</title>
+  <link rel="icon" href="data:,">
   <link rel="manifest" href="./manifest.json">
-  <script src="./jszip.min.js"></script>
   <style>
-    :root {
-      --bg:#f3f5f8; --card:#fff; --ink:#162033; --muted:#6b7280;
-      --line:#e5e7eb; --primary:#0f172a; --green:#10b981; --rose:#ef4444;
-      --blue:#2563eb; --amber:#f59e0b; --radius:18px;
+    :root{--bg:#f4f6f9;--paper:#fff;--ink:#172033;--muted:#758096;--line:#e4e8ef;--navy:#111827;--blue:#2563eb;--green:#059669;--amber:#b45309;--red:#dc2626;--radius:18px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+    body{font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+    .hidden{display:none!important}.num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.small{font-size:12px}
+    .login-screen{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 10%,#dce8fa 0,transparent 35%),var(--bg)}
+    .login-card{width:min(420px,100%);padding:30px;background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:0 20px 60px #10203a12}
+    .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--navy);color:white;font-size:23px;font-weight:800}
+    h1,h2,h3,p{margin-top:0}.login-card h1{font:800 22px "Plus Jakarta Sans",Inter,sans-serif;margin:0}.login-card p{color:var(--muted);margin:5px 0 0}
+    .login-form,.stack{display:grid;gap:12px}.field{width:100%;min-height:44px;border:1px solid #d6dce6;border-radius:12px;padding:10px 12px;background:white;color:var(--ink);outline:none}
+    .field:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb1a}.btn{min-height:42px;border:0;border-radius:12px;padding:9px 14px;font-weight:750}
+    .btn-primary{background:var(--navy);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-green{background:#e8f7f1;color:#047857}.btn-light{background:#eef1f5;color:var(--ink)}.btn-danger{background:#fff0f0;color:#b91c1c}
+    .login-hint{margin-top:15px;padding:10px 12px;border-radius:12px;background:#f8fafc;color:var(--muted);font-size:12px;line-height:1.55}
+    .app-shell{min-height:100dvh}.topbar{height:68px;position:sticky;z-index:20;top:0;background:#ffffffed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);padding:0 20px}
+    .topbar-inner{height:100%;display:flex;align-items:center;gap:14px;max-width:1600px;margin:auto}
+    .top-title{font:800 17px "Plus Jakarta Sans",Inter,sans-serif;white-space:nowrap}.grow{flex:1}
+    .live-clock{font:700 13px ui-monospace,monospace;color:#475569}.role-badge{border-radius:999px;padding:7px 11px;background:var(--navy);color:white;font-size:12px;font-weight:800;white-space:nowrap}
+    .role-badge.sale{background:#e9f1ff;color:#1d4ed8}.logout{min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:white;font-weight:750}
+    .layout{display:grid;grid-template-columns:244px minmax(0,1fr);max-width:1600px;margin:auto;min-height:calc(100dvh - 68px)}
+    .sidebar{position:sticky;top:68px;height:calc(100dvh - 68px);padding:20px 12px;border-right:1px solid var(--line);background:#fafbfc}
+    .side-label{padding:8px 10px 12px;color:#99a2b1;font-size:10px;letter-spacing:.1em;font-weight:800;text-transform:uppercase}
+    .nav-list{display:grid;gap:5px}.nav-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;border-radius:12px;background:transparent;color:#596579;padding:12px 13px;font-weight:700}
+    .nav-btn:hover{background:#f0f3f7}.nav-btn.active{background:#e9edf4;color:var(--navy);font-weight:800}.nav-icon{width:22px;text-align:center;font-size:17px}
+    .side-footer{position:absolute;bottom:16px;left:16px;right:16px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:11px;line-height:1.5}
+    .content{min-width:0;padding:24px clamp(14px,2.4vw,36px) 40px}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .page-head h1{font:800 24px "Plus Jakarta Sans",Inter,sans-serif;margin:0 0 5px}.page-head p{margin:0;color:var(--muted);font-size:13px}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 9px #15233a08}
+    .panel-pad{padding:18px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .metric{padding:16px}.metric-label{color:var(--muted);font-size:12px;font-weight:650}.metric-value{font:800 25px "Plus Jakarta Sans",Inter,sans-serif;margin-top:8px}
+    .metric-note{font-size:11px;color:var(--muted);margin-top:4px}.rooms-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+    .search{max-width:340px}.chips{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding-bottom:2px}.chip{white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:white;padding:8px 12px;color:#596579;font-size:12px;font-weight:750}
+    .chip.active{background:var(--navy);border-color:var(--navy);color:white}.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .room-card{overflow:hidden;min-width:0}    .room-image{height:190px;width:100%;object-fit:cover;background:#e8edf3;display:block}.room-details{padding:14px}
+    .room-video{display:block;width:100%;max-height:230px;margin-top:8px;border-radius:12px;background:#111}
+    .room-thumbs{display:flex;gap:6px;overflow:auto;margin-top:8px}.room-thumbs img{width:58px;height:46px;object-fit:cover;border-radius:8px}
+    .room-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.room-name{font:800 17px "Plus Jakarta Sans",Inter,sans-serif}
+    .room-price{text-align:right;font-size:13px;font-weight:800;white-space:nowrap}.room-sub{margin-top:4px;color:var(--muted);font-size:12px}
+    .state-pill{display:inline-flex;margin-top:10px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#eef1f5;color:#475569}
+    .state-pill.available{background:#e8f7f1;color:#047857}.state-pill.reserved{background:#fff4df;color:#a16207}.room-tenant{font-size:12px;margin-top:10px;line-height:1.55}
+    .card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.card-actions .btn{flex:1;min-width:120px;font-size:12px;padding:8px}
+    .request-list{display:grid;gap:10px}.request-card{padding:15px}.request-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .request-title{font-weight:800}.request-meta{color:var(--muted);font-size:12px;margin-top:5px;line-height:1.6}.request-status{font-size:11px;font-weight:800;padding:6px 9px;border-radius:999px;background:#eef1f5;white-space:nowrap}
+    .request-status.new{background:#fff4df;color:#a16207}.request-status.closed{background:#e8f7f1;color:#047857}
+    .request-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.request-actions .field{max-width:230px;min-height:38px;font-size:12px}.request-actions .btn{min-height:38px;font-size:12px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sales-table{width:100%;border-collapse:collapse}.sales-table th,.sales-table td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:12px}.sales-table th{color:var(--muted);font-weight:700}
+    .empty{padding:38px 14px;text-align:center;color:var(--muted)}.divider{border:0;border-top:1px solid var(--line);margin:16px 0}
+    .mobile-nav{display:none}.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:#11182780}
+    .modal.open{display:flex}.modal-card{width:min(600px,100%);max-height:92dvh;overflow:auto;background:white;border-radius:22px;padding:19px;box-shadow:0 20px 60px #11182733}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.modal-head h2{font:800 18px "Plus Jakarta Sans",Inter,sans-serif;margin:0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.form-label{display:grid;gap:5px;font-size:11px;font-weight:750;color:#596579}
+    textarea.field{resize:vertical;min-height:76px}.close-btn{border:0;background:#eef1f5;border-radius:50%;width:40px;height:40px;font-size:20px}
+    .toast{position:fixed;z-index:100;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:var(--navy);color:white;border-radius:12px;padding:11px 15px;font-size:12px;font-weight:750;max-width:calc(100vw - 30px)}
+    .toast.show{opacity:1;transform:translate(-50%,0)}.toast.error{background:#b91c1c}
+    .filter-row{display:flex;gap:7px;overflow:auto;scrollbar-width:none;margin-bottom:12px}
+    @media(min-width:1200px){.room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:900px){.layout{grid-template-columns:210px minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.room-grid{grid-template-columns:1fr}}
+    @media(max-width:700px){
+      .topbar{height:60px;padding:0 10px}.topbar-inner{gap:6px}.top-title{font-size:12px;max-width:108px;overflow:hidden;text-overflow:ellipsis}.topbar .logo{width:32px!important;height:32px!important;font-size:16px!important}.live-clock{display:inline;font-size:10px;white-space:nowrap}.role-badge{padding:6px 8px;font-size:10px}.logout{min-height:36px;font-size:11px;padding:7px 8px}
+      .layout{display:block;min-height:calc(100dvh - 60px)}.sidebar{display:none}.content{padding:16px 12px calc(92px + env(safe-area-inset-bottom))}
+      .page-head h1{font-size:21px}.page-head p{font-size:12px}.metrics{gap:8px}.metric{padding:13px}.metric-value{font-size:21px}
+      .rooms-toolbar{display:block}.search{max-width:none;margin-bottom:9px}.room-grid{grid-template-columns:1fr;gap:10px}.room-image{height:clamp(170px,48vw,235px)}
+      .mobile-nav{position:fixed;z-index:30;display:flex;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:66px;background:#ffffffed;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 28px #10182820;backdrop-filter:blur(14px);padding-bottom:env(safe-area-inset-bottom)}
+      .mobile-nav .nav-btn{flex:1;justify-content:center;flex-direction:column;gap:3px;text-align:center;padding:5px 2px;font-size:10px}.mobile-nav .nav-icon{font-size:18px}
+      .two-col{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}
+      .modal{align-items:flex-end;padding:0}.modal-card{border-radius:22px 22px 0 0;max-height:92dvh;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+      .request-head{display:block}.request-status{display:inline-flex;margin-top:8px}.request-actions .field{max-width:none;flex:1 1 100%}
     }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    html,body { margin:0; min-height:100%; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
-    button,input,select,textarea { font:inherit; }
-    button { cursor:pointer; }
-    .hidden { display:none!important; }
-    .topbar { position:sticky; top:0; z-index:30; height:64px; padding:env(safe-area-inset-top) 16px 0; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); backdrop-filter:blur(12px); }
-    .topbar-inner { height:64px; max-width:1180px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .brand { display:flex; align-items:center; gap:10px; min-width:0; font-weight:800; }
-    .brand-mark { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:var(--primary); color:white; }
-    .brand-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .clock { font-variant-numeric:tabular-nums; font-size:12px; color:var(--muted); }
-    main { max-width:1180px; margin:auto; padding:16px 16px calc(92px + env(safe-area-inset-bottom)); }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 10px rgba(15,23,42,.04); }
-    .toolbar { display:grid; grid-template-columns:minmax(160px,1fr) 150px 150px; gap:8px; padding:12px; margin-bottom:16px; }
-    .field { width:100%; min-height:44px; border:1px solid #dbe1ea; border-radius:12px; background:#fff; padding:10px 12px; color:var(--ink); outline:none; }
-    .field:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,.12); }
-    .room-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-    .room-card { overflow:hidden; }
-    .room-photo { width:100%; height:190px; object-fit:cover; background:#e8edf3; display:block; }
-    .room-body { padding:14px; }
-    .room-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
-    .room-code { font-size:18px; font-weight:800; }
-    .room-meta { color:var(--muted); font-size:13px; margin-top:3px; }
-    .price { color:#d94f59; font-weight:800; text-align:right; }
-    .status { display:inline-flex; align-items:center; margin-top:10px; border-radius:999px; padding:5px 9px; font-size:12px; font-weight:800; }
-    .status.available { background:#dcfce7; color:#15803d; }
-    .status.occupied { background:#e5e7eb; color:#374151; }
-    .status.reserved { background:#fef3c7; color:#92400e; }
-    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
-    .btn { min-height:44px; border:0; border-radius:12px; padding:10px 14px; font-weight:800; }
-    .btn-light { background:#eef1f5; color:var(--ink); }
-    .btn-primary { background:var(--green); color:white; }
-    .btn-dark { background:var(--primary); color:white; }
-    .btn-rose { background:var(--rose); color:white; }
-    .bottom-nav { position:fixed; z-index:40; left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom)); max-width:560px; margin:auto; height:66px; background:rgba(255,255,255,.96); border:1px solid var(--line); border-radius:22px; box-shadow:0 10px 30px rgba(15,23,42,.14); display:none; align-items:stretch; backdrop-filter:blur(14px); }
-    .nav-item { flex:1; border:0; background:transparent; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:11px; font-weight:700; }
-    .nav-item.active { color:var(--green); }
-    .nav-icon { font-size:20px; line-height:1; }
-    .drawer { position:fixed; z-index:60; inset:0; display:none; }
-    .drawer.open { display:block; }
-    .drawer-bg { position:absolute; inset:0; background:rgba(15,23,42,.45); }
-    .drawer-panel { position:absolute; left:0; top:0; bottom:0; width:min(88vw,360px); background:white; padding:16px; overflow:auto; box-shadow:15px 0 40px rgba(15,23,42,.18); }
-    .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
-    .menu-btn { min-height:62px; border:1px solid var(--line); background:white; border-radius:14px; padding:10px; text-align:left; font-weight:800; }
-    .page-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; }
-    .page-title h1 { margin:0; font-size:20px; }
-    .section { margin-bottom:16px; }
-    .section-inner { padding:16px; }
-    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
-    .kpi { padding:14px; }
-    .kpi-label { color:var(--muted); font-size:12px; }
-    .kpi-value { margin-top:5px; font-size:20px; font-weight:850; }
-    .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; min-width:720px; }
-    th,td { padding:12px; border-bottom:1px solid var(--line); text-align:left; font-size:13px; }
-    th { background:#f8fafc; color:var(--muted); }
-    .modal { position:fixed; z-index:80; inset:0; display:none; align-items:flex-end; justify-content:center; background:rgba(15,23,42,.58); padding:12px; }
-    .modal.open { display:flex; }
-    .modal-card { width:min(620px,100%); max-height:92dvh; overflow:auto; background:white; border-radius:24px; padding:16px; }
-    .modal-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
-    .close { width:44px; height:44px; border:0; border-radius:50%; background:#eef1f5; font-size:20px; }
-    .detail-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:14px; }
-    .detail-img { width:100%; max-height:420px; object-fit:cover; border-radius:16px; background:#e8edf3; }
-    .stack { display:grid; gap:10px; }
-    .toast { position:fixed; z-index:100; left:50%; bottom:calc(88px + env(safe-area-inset-bottom)); transform:translate(-50%,20px); width:max-content; max-width:calc(100vw - 32px); border-radius:12px; background:#0f172a; color:white; padding:12px 16px; font-size:13px; font-weight:800; opacity:0; pointer-events:none; transition:.25s; }
-    .toast.show { opacity:1; transform:translate(-50%,0); }
-    .qr { width:min(240px,70vw); aspect-ratio:1; object-fit:contain; display:block; margin:12px auto; border:1px solid var(--line); border-radius:14px; }
-    .empty { padding:48px 16px; text-align:center; color:var(--muted); }
-    .admin-login { min-height:100dvh; display:grid; place-items:center; padding:16px; background:var(--primary); }
-    .login-card { width:min(420px,100%); padding:20px; border-radius:24px; }
-    .tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; padding-bottom:2px; scrollbar-width:none; }
-    .tab { flex:0 0 auto; min-height:44px; border:1px solid var(--line); border-radius:12px; padding:8px 12px; background:white; font-weight:800; }
-    .tab.active { background:var(--primary); color:white; }
-    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .full { grid-column:1/-1; }
-    .tenant-card { border:1px solid var(--line); border-radius:14px; padding:12px; background:#fff; }
-    .tenant-meta { color:var(--muted); font-size:12px; line-height:1.7; }
-    .cash-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
-    .cash-summary > div { border-radius:12px; padding:12px; }
-    .income-box { background:#ecfdf5; color:#047857; }
-    .expense-box { background:#fff1f2; color:#be123c; }
-    .balance-box { background:#eef2ff; color:#4338ca; }
-    .cash-filter { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:10px 0; }
-    .media-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
-    .media-strip img,.media-strip video { width:100%; height:90px; object-fit:cover; border-radius:10px; border:2px solid transparent; background:#e5e7eb; }
-    .media-strip .active { border-color:var(--green); }
-    .contract-box { border:1px dashed #94a3b8; border-radius:14px; padding:14px; background:#f8fafc; }
-    .version-chip { font-size:10px; color:#059669; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:999px; padding:3px 7px; white-space:nowrap; }
-    @media (max-width:640px) {
-      .cash-summary { grid-template-columns:1fr 1fr; }
-      .balance-box { grid-column:1/-1; }
-      .cash-filter { grid-template-columns:1fr; }
-    }
-    @media (max-width:900px) {
-      .room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .kpis { grid-template-columns:repeat(2,1fr); }
-    }
-    @media (max-width:640px) {
-      .topbar { height:58px; }
-      .topbar-inner { height:58px; }
-      #guestApp .topbar-inner { gap:8px; padding:0 4px; }
-      #guestApp .brand { flex:1; }
-      #guestApp .brand-name { max-width:190px; font-size:16px; }
-      #guestApp .version-chip { font-size:9px; padding:2px 5px; }
-      #guestApp .brand-mark { width:38px; height:38px; }
-      #adminApp .topbar-inner { gap:6px; }
-      #adminApp .topbar-inner > .brand { max-width:145px; }
-      #adminApp .topbar-inner > .brand span:last-child { display:inline; font-size:13px; white-space:nowrap; }
-      #adminApp .topbar-inner > div:last-child { flex:1; justify-content:flex-end; }
-      #adminApp .topbar-inner .btn { padding:8px 9px; font-size:12px; white-space:nowrap; }
-      main { padding:10px 10px calc(88px + env(safe-area-inset-bottom)); }
-      .clock { display:none; }
-      .toolbar { grid-template-columns:1fr 1fr; padding:8px; }
-      .toolbar .field:first-child { grid-column:1/-1; }
-      .room-grid { grid-template-columns:1fr; gap:10px; }
-      .room-photo { height:clamp(190px,55vw,260px); }
-      .bottom-nav { display:flex; }
-      .drawer-button { display:grid!important; }
-      .detail-grid,.form-grid { grid-template-columns:1fr; }
-      .full { grid-column:auto; }
-      .modal { padding:0; align-items:flex-end; }
-      .modal-card { border-radius:24px 24px 0 0; max-height:92dvh; padding:14px; padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
-      .kpis { grid-template-columns:1fr 1fr; gap:8px; }
-      .kpi { padding:12px; }
-      .kpi-value { font-size:17px; }
-    }
-    @media (min-width:641px) { .drawer-button { display:none; } }
-    @media print {
-      body * { visibility:hidden!important; }
-      #printArea,#printArea * { visibility:visible!important; }
-      #printArea { position:absolute; left:0; top:0; width:100%; }
-    }
+    @media(min-width:701px){.mobile-nav{display:none!important}}
   </style>
 </head>
 <body>
-  <div id="guestApp">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <button id="menuButton" class="drawer-button close" style="border-radius:12px;display:none" aria-label="Mở menu">☰</button>
-        <div class="brand">
-          <span class="brand-mark">⌂</span>
-          <span class="brand-name" id="brandName">Quản lý Phòng Trọ</span>
-          <span class="version-chip">v1.3.6</span>
-        </div>
-        <div class="clock" id="clock">--:--:--</div>
+  <section id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="login-brand"><span class="logo">⌂</span><div><h1>Quản Lý Phòng Trọ</h1><p id="loginSubtitle">Không gian làm việc nội bộ</p></div></div>
+      <div class="login-form">
+        <label class="form-label">Tài khoản<input id="loginUser" class="field" autocomplete="username" required placeholder="Nhập tài khoản"></label>
+        <label class="form-label">Mật khẩu<input id="loginPass" class="field" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu"></label>
+        <label id="confirmPasswordField" class="form-label hidden">Xác nhận mật khẩu<input id="loginPassConfirm" class="field" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+        <button class="btn btn-primary" type="submit">Đăng nhập</button>
       </div>
-    </header>
-    <main>
-      <div id="guestHome">
-        <div class="toolbar card">
-          <input id="search" class="field" type="search" placeholder="Tìm số phòng, tiện ích..." aria-label="Tìm phòng">
-          <select id="statusFilter" class="field" aria-label="Lọc trạng thái">
-            <option value="">Tất cả phòng</option><option value="available">Còn trống</option>
-            <option value="reserved">Giữ chỗ</option><option value="occupied">Đã thuê</option>
-          </select>
-          <select id="priceFilter" class="field" aria-label="Lọc giá">
-            <option value="">Mọi mức giá</option><option value="low">Dưới 3.5 triệu</option>
-            <option value="mid">3.5 - 4.5 triệu</option><option value="high">Trên 4.5 triệu</option>
-          </select>
-        </div>
-        <div id="roomGrid" class="room-grid"></div>
-      </div>
-      <div id="guestSecondary" class="hidden"></div>
-    </main>
-  </div>
-
-  <div id="adminLogin" class="admin-login hidden">
-    <form id="loginForm" class="card login-card">
-      <h2 style="margin:0 0 4px">Đăng nhập quản trị</h2>
-      <p style="margin:0 0 16px;color:var(--muted);font-size:13px">Tài khoản: admin / 123456</p>
-      <div class="stack">
-        <input id="loginUser" class="field" autocomplete="username" placeholder="Tài khoản" required>
-        <input id="loginPass" class="field" type="password" autocomplete="current-password" placeholder="Mật khẩu" required>
-        <button class="btn btn-dark" type="submit">Đăng nhập</button>
-        <button id="backGuest" class="btn btn-light" type="button">Về trang khách</button>
-      </div>
+      <div id="loginHint" class="login-hint">Chủ trọ đăng nhập bằng tài khoản quản trị. Sale sử dụng tài khoản được chủ trọ cấp.</div>
     </form>
-  </div>
+  </section>
 
-  <div id="adminApp" class="hidden">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand"><span class="brand-mark" style="background:#ef4444">A</span><span>Trang quản trị</span></div>
-        <div style="display:flex;gap:8px">
-          <button id="adminGuest" class="btn btn-light" style="min-height:40px">Trang khách</button>
-          <button id="logout" class="btn" style="min-height:40px;background:#fee2e2;color:#991b1b">Thoát</button>
-        </div>
-      </div>
-    </header>
-    <main>
-      <div class="tabs">
-        <button class="tab active" data-tab="dashboard">Tổng quan</button>
-        <button class="tab" data-tab="rooms">Quản lý phòng</button>
-        <button class="tab" data-tab="cash">Sổ thu chi</button>
-        <button class="tab" data-tab="orders">Đặt phòng/Sự cố</button>
-        <button class="tab" data-tab="settings">Cấu hình</button>
-      </div>
-      <section id="tab-dashboard"></section>
-      <section id="tab-rooms" class="hidden"></section>
-      <section id="tab-cash" class="hidden"></section>
-      <section id="tab-orders" class="hidden"></section>
-      <section id="tab-settings" class="hidden"></section>
-    </main>
-  </div>
-
-  <div id="drawer" class="drawer">
-    <div class="drawer-bg"></div>
-    <aside class="drawer-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong>Quản lý phòng trọ</strong>
-        <button id="closeDrawer" class="close" aria-label="Đóng menu">×</button>
-      </div>
-      <div class="menu-grid">
-        <button class="menu-btn" data-menu="home">🏠<br><small>Trang chủ</small></button>
-        <button class="menu-btn" data-menu="booking">🔑<br><small>Đặt phòng/cọc</small></button>
-        <button class="menu-btn" data-menu="ticket">🛠️<br><small>Báo sự cố</small></button>
-        <button class="menu-btn" data-menu="rules">📋<br><small>Nội quy</small></button>
-        <button class="menu-btn" data-menu="contact">📞<br><small>Liên hệ</small></button>
-        <button class="menu-btn" data-menu="admin" style="grid-column:1/-1;background:#fff1f2;border-color:#fecdd3;color:#be123c">🛡️ Mở trang quản trị</button>
-      </div>
-    </aside>
-  </div>
-
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-menu="home"><span class="nav-icon">⌂</span><span>Phòng</span></button>
-    <button class="nav-item" data-menu="booking"><span class="nav-icon">🔑</span><span>Đặt phòng</span></button>
-    <button class="nav-item" data-menu="ticket"><span class="nav-icon">🛠️</span><span>Sự cố</span></button>
-  </nav>
-
-  <div id="roomModal" class="modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div><strong id="modalRoomName"></strong><div id="modalRoomPrice" style="color:#d94f59;font-weight:800;font-size:14px"></div></div>
-        <button class="close" data-close="roomModal" aria-label="Đóng">×</button>
-      </div>
-      <div class="detail-grid">
-        <div>
-          <div id="modalRoomMainMedia"></div>
-          <div id="modalRoomMediaStrip" class="media-strip"></div>
-        </div>
-        <div class="stack">
-          <div id="modalRoomMeta" class="card section-inner"></div>
-          <button id="modalBooking" class="btn btn-primary">Đặt phòng / cọc</button>
-        </div>
-      </div>
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar"><div class="topbar-inner">
+      <span class="logo" style="width:38px;height:38px;border-radius:12px;font-size:19px">⌂</span>
+      <strong class="top-title">Quản Lý Phòng Trọ</strong>
+      <span id="liveClock" class="live-clock num"></span><span class="grow"></span>
+      <span id="roleBadge" class="role-badge">Chủ trọ</span>
+      <button id="logoutBtn" class="logout">Đăng xuất</button>
+    </div></header>
+    <div class="layout">
+      <aside class="sidebar"><div class="side-label">Không gian làm việc</div><nav id="sideNav" class="nav-list"></nav><div class="side-footer">v1.4.0 · Quản lý nội bộ<br>Dữ liệu đang lưu trên thiết bị này</div></aside>
+      <main id="mainContent" class="content"></main>
     </div>
+    <nav id="mobileNav" class="mobile-nav"></nav>
   </div>
 
-  <div id="bookingModal" class="modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-head"><strong id="bookingTitle">Đặt phòng</strong><button class="close" data-close="bookingModal" aria-label="Đóng">×</button></div>
-      <form id="bookingForm" class="form-grid">
-        <input name="name" class="field" placeholder="Họ tên *" required>
-        <input name="phone" class="field" inputmode="tel" placeholder="Số điện thoại *" required>
-        <select name="purpose" class="field"><option value="view">Hẹn xem phòng</option><option value="deposit">Đặt cọc giữ phòng</option></select>
-        <input name="date" class="field" type="date" required>
-        <input name="amount" class="field" type="number" min="0" step="10000" placeholder="Tiền cọc (đ)" value="1000000">
-        <button class="btn btn-primary full" type="submit">Gửi yêu cầu đặt phòng</button>
-      </form>
-    </div>
-  </div>
+  <div id="roomModal" class="modal"><div class="modal-card">
+    <div class="modal-head"><h2 id="roomModalTitle">Thêm phòng</h2><button class="close-btn" data-close="roomModal">×</button></div>
+    <form id="roomForm" class="form-grid">
+      <input type="hidden" name="id">
+      <label class="form-label">Mã phòng<input class="field" name="code" required></label>
+      <label class="form-label">Trạng thái<select class="field" name="status"><option value="available">Còn trống</option><option value="reserved">Giữ chỗ</option><option value="occupied">Đã thuê</option></select></label>
+      <label class="form-label">Giá thuê/tháng<input class="field" name="price" type="number" min="0" step="50000" required></label>
+      <label class="form-label">Tiền cọc<input class="field" name="deposit" type="number" min="0" step="50000"></label>
+      <label class="form-label">Tầng<input class="field" name="floor" type="number" min="0"></label>
+      <label class="form-label">Diện tích (m²)<input class="field" name="area" type="number" min="0"></label>
+      <label class="form-label">Khách đang thuê<input class="field" name="tenant"></label>
+      <label class="form-label">Số điện thoại khách<input class="field" name="phone" type="tel"></label>
+      <label class="form-label full">Ngày hết hạn hợp đồng<input class="field" name="contractEnd" type="date"></label>
+      <label class="form-label full">Link ảnh phòng, mỗi dòng một link<textarea class="field" name="images"></textarea></label>
+      <label class="form-label full">Link video, mỗi dòng một link<textarea class="field" name="videos"></textarea></label>
+      <label class="form-label full">Mô tả<textarea class="field" name="desc"></textarea></label>
+      <button class="btn btn-primary full" type="submit">Lưu phòng</button>
+    </form>
+  </div></div>
 
-  <div id="ticketModal" class="modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-head"><strong>Báo sự cố</strong><button class="close" data-close="ticketModal" aria-label="Đóng">×</button></div>
-      <form id="ticketForm" class="stack">
-        <select name="room" id="ticketRoom" class="field" required></select>
-        <input name="title" class="field" placeholder="Sự cố *" required>
-        <textarea name="desc" class="field" rows="4" placeholder="Mô tả chi tiết"></textarea>
-        <button class="btn btn-rose" type="submit">Gửi báo cáo</button>
-      </form>
-    </div>
-  </div>
+  <div id="appointmentModal" class="modal"><div class="modal-card">
+    <div class="modal-head"><h2>Tạo lịch hẹn khách xem phòng</h2><button class="close-btn" data-close="appointmentModal">×</button></div>
+    <form id="appointmentForm" class="form-grid">
+      <label class="form-label">Tên khách<input class="field" name="name" required></label>
+      <label class="form-label">Điện thoại<input class="field" name="phone" type="tel" required></label>
+      <label class="form-label">Phòng<select class="field" name="roomId" id="appointmentRoom"></select></label>
+      <label class="form-label">Ngày/giờ hẹn<input class="field" name="date" type="datetime-local" required></label>
+      <label class="form-label full">Ghi chú<textarea class="field" name="note"></textarea></label>
+      <button class="btn btn-blue full" type="submit">Tạo lịch hẹn</button>
+    </form>
+  </div></div>
 
-    <div id="tenantModal" class="modal" role="dialog" aria-modal="true">
-      <div class="modal-card">
-        <div class="modal-head">
-          <strong id="tenantModalTitle">Khách thuê</strong>
-          <button class="close" data-close="tenantModal" aria-label="Đóng">×</button>
-        </div>
-        <div id="tenantList" class="stack"></div>
-        <form id="tenantForm" class="form-grid" style="margin-top:12px">
-          <input type="hidden" name="tenantId">
-          <input name="name" class="field" placeholder="Họ tên *" required>
-          <input name="phone" class="field" inputmode="tel" placeholder="Số điện thoại *" required>
-          <input name="cccd" class="field" inputmode="numeric" placeholder="Số CCCD/CMND *" required>
-          <input name="birthDate" class="field" type="date" required>
-          <input name="birthPlace" class="field" placeholder="Quê quán">
-          <input name="address" class="field full" placeholder="Địa chỉ thường trú">
-          <input name="moveIn" class="field" type="date" required>
-          <input name="contractEnd" class="field" type="date" placeholder="Ngày kết thúc hợp đồng">
-          <select name="status" class="field">
-            <option value="living">Đang ở</option>
-            <option value="moved">Đã chuyển đi</option>
-          </select>
-          <input name="deposit" class="field" type="number" min="0" step="10000" placeholder="Tiền cọc (đ)">
-          <textarea name="note" class="field full" rows="2" placeholder="Ghi chú"></textarea>
-          <button class="btn btn-primary full" type="submit">Lưu thông tin khách</button>
-        </form>
-      </div>
-    </div>
-
-  <div id="contractModal" class="modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-head">
-        <strong>Lập hợp đồng thuê phòng</strong>
-        <button class="close" data-close="contractModal" aria-label="Đóng">×</button>
-      </div>
-      <div class="stack">
-        <div class="contract-box">
-          <b>Mẫu hợp đồng chủ trọ</b>
-          <p id="contractTemplateStatus" style="color:var(--muted);font-size:12px">Chưa tải mẫu hợp đồng</p>
-          <input id="contractTemplateFile" class="field" type="file" accept=".docx,.html,.txt">
-          <small>Hỗ trợ placeholder: [HO_TEN], [NGAY_SINH], [QUE_QUAN], [DIA_CHI], [DIEN_THOAI], [CCCD], [PHONG], [GIA_THUE], [NGAY_O], [NGAY_KET_THUC].</small>
-        </div>
-        <div class="form-grid">
-          <select id="contractRoom" class="field"></select>
-          <select id="contractTenant" class="field"></select>
-        </div>
-        <button class="btn btn-primary" onclick="generateContract()">Tải hợp đồng đã điền</button>
-        <button class="btn btn-dark" onclick="exportTenantsExcel()">Xuất Excel danh sách khách</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="printArea" class="hidden"></div>
+  <div id="issueModal" class="modal"><div class="modal-card">
+    <div class="modal-head"><h2>Báo cáo sự cố</h2><button class="close-btn" data-close="issueModal">×</button></div>
+    <form id="issueForm" class="form-grid">
+      <label class="form-label">Phòng<select class="field" name="roomId" id="issueRoom"></select></label>
+      <label class="form-label">Tiêu đề<input class="field" name="title" required></label>
+      <label class="form-label full">Mô tả<textarea class="field" name="description" required></textarea></label>
+      <button class="btn btn-blue full" type="submit">Gửi báo cáo</button>
+    </form>
+  </div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY='qlpt_mobile_v121';
-    const AUTH_KEY='qlpt_mobile_auth';
-    const ROLE_KEY='qlpt_mobile_role';
-    const FALLBACK='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#e5e7eb"/><text x="450" y="300" text-anchor="middle" fill="#64748b" font-family="Arial" font-size="32">Ảnh phòng trọ</text></svg>');
-    const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    const money=n=>Math.round(Number(n)||0).toLocaleString('vi-VN')+' đ';
+    'use strict';
+    const STORE='qlpt_internal_v140';
+    const OLD_STORE='qlpt_mobile_v121';
+    const AUTH='qlpt_auth_v140';
+    const ROLE='qlpt_role_v140';
+    const fallback='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#e6ebf2"/><text x="400" y="255" text-anchor="middle" fill="#64748b" font-family="Arial" font-size="26">Ảnh phòng</text></svg>');
+    const icons={dashboard:'▦',rooms:'⌂',leads:'♧',settings:'⚙'};
+    const labels={dashboard:'Tổng quan',rooms:'Quản lý phòng',leads:'Đặt phòng / Sự cố',settings:'Cấu hình'};
+    const el=id=>document.getElementById(id);
+    const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const money=value=>Math.round(Number(value)||0).toLocaleString('vi-VN')+' đ';
+    const dateToday=()=>new Date().toISOString().slice(0,10);
+    let activeSection='dashboard',roomFilter='all',state=null,toastTimer=null;
 
-    function sample(){
+    function seed(){
       return {
-        settings:{brand:'Nhà trọ An Bình',address:'128 Lạch Tray, Hải Phòng',phone:'0909123456',period:'12/2026',adminPass:'123456',electric:3800,water:20000,contractTemplate:null,contractTemplateName:'',sales:[]},
+        settings:{brand:'Nhà trọ An Bình',address:'128 Lạch Tray, Hải Phòng',phone:'0909123456',adminPass:'',sales:[]},
         rooms:[
-          {id:'r1',code:'P101',floor:1,area:25,price:3500000,status:'occupied',tenant:'Nguyễn Minh Tuấn',phone:'0912345001',people:2,bikes:1,deposit:3500000,eOld:1200,eNew:1320,wOld:80,wNew:86,paid:4406000,extras:0,tenants:[{id:'t1',name:'Nguyễn Minh Tuấn',phone:'0912345001',cccd:'031098001234',moveIn:'2026-04-01',contractEnd:'2027-04-01',status:'living',deposit:3500000,note:''}],desc:'Phòng tầng 1 thoáng sáng, lối đi riêng, để xe thuận tiện.',amenities:['Máy lạnh','Gác lửng','Kệ bếp','WC riêng'],image:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80'},
-          {id:'r2',code:'P102',floor:1,area:27,price:3800000,status:'occupied',tenant:'Trần Thị Thu Hà',phone:'0912345002',people:2,bikes:1,deposit:3800000,eOld:850,eNew:980,wOld:50,wNew:57,paid:2000000,extras:50000,tenants:[{id:'t2',name:'Trần Thị Thu Hà',phone:'0912345002',cccd:'031199004567',moveIn:'2026-06-10',contractEnd:'2027-06-10',status:'living',deposit:3800000,note:''}],desc:'Phòng có ban công, đầy đủ nội thất cơ bản.',amenities:['Ban công','Tủ lạnh','Máy lạnh','Nóng lạnh'],image:'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80'},
-          {id:'r3',code:'P201',floor:2,area:29,price:4200000,status:'available',tenant:'',phone:'',people:0,bikes:0,deposit:0,eOld:0,eNew:0,wOld:0,wNew:0,paid:0,extras:0,desc:'Phòng góc 2 mặt thoáng, sẵn giường nệm và bàn làm việc.',amenities:['Full nội thất','Ban công','Máy lạnh'],image:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80'},
-          {id:'r4',code:'P202',floor:2,area:24,price:3500000,status:'available',tenant:'',phone:'',people:0,bikes:0,deposit:0,eOld:0,eNew:0,wOld:0,wNew:0,paid:0,extras:0,desc:'Phòng mới sơn sửa sạch đẹp, dọn vào ở ngay.',amenities:['Gác lửng','Cửa sổ lớn','Máy lạnh'],image:'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80'},
-          {id:'r5',code:'P301',floor:3,area:33,price:4800000,status:'occupied',tenant:'Phạm Quỳnh Anh',phone:'0912345005',people:2,bikes:2,deposit:4800000,eOld:620,eNew:770,wOld:42,wNew:50,paid:0,extras:0,desc:'Studio rộng nhất tòa nhà, có máy giặt riêng.',amenities:['Studio VIP','Máy giặt riêng','Ban công'],image:'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80'}
+          {id:'r1',code:'P101',floor:1,area:25,price:3500000,deposit:3500000,status:'occupied',tenant:'Nguyễn Minh Tuấn',phone:'0912345001',contractEnd:'2027-04-01',desc:'Phòng tầng 1 thoáng sáng, lối đi riêng.',images:[fallback],videos:[],amenities:['Máy lạnh','Gác lửng','WC riêng']},
+          {id:'r2',code:'P102',floor:1,area:27,price:3800000,deposit:3800000,status:'occupied',tenant:'Trần Thị Thu Hà',phone:'0912345002',contractEnd:'2027-06-10',desc:'Phòng có ban công, nội thất cơ bản.',images:[fallback],videos:[],amenities:['Ban công','Tủ lạnh','Máy lạnh']},
+          {id:'r3',code:'P201',floor:2,area:29,price:4200000,deposit:0,status:'available',tenant:'',phone:'',contractEnd:'',desc:'Phòng góc 2 mặt thoáng, sẵn nội thất.',images:[fallback],videos:[],amenities:['Full nội thất','Ban công']},
+          {id:'r4',code:'P202',floor:2,area:24,price:3500000,deposit:0,status:'available',tenant:'',phone:'',contractEnd:'',desc:'Phòng mới sơn sửa sạch đẹp.',images:[fallback],videos:[],amenities:['Gác lửng','Cửa sổ lớn']},
+          {id:'r5',code:'P301',floor:3,area:33,price:4800000,deposit:4800000,status:'occupied',tenant:'Phạm Quỳnh Anh',phone:'0912345005',contractEnd:'2027-07-01',desc:'Studio rộng, máy giặt riêng.',images:[fallback],videos:[],amenities:['Studio VIP','Máy giặt riêng']}
         ],
-        bookings:[],tickets:[],cash:[{id:'c1',date:'2026-12-10',type:'expense',category:'Điện tổng',amount:1580000,note:'Hóa đơn điện tổng'}],tx:[]
-      }
+        appointments:[],issues:[]
+      };
     }
-    let state=load();
-    let currentRoom=null;
-    function load(){
+    function normalize(data){
+      const base=seed();
+      const next={...base,...data,settings:{...base.settings,...(data.settings||{})}};
+      if(next.settings.adminPass==='123456')next.settings.adminPass='';
+      next.settings.sales=Array.isArray(next.settings.sales)?next.settings.sales:[];
+      next.rooms=Array.isArray(next.rooms)?next.rooms.map(r=>({...r,images:Array.isArray(r.images)?r.images:(r.image?[r.image]:[]),videos:Array.isArray(r.videos)?r.videos:[],deposit:Number(r.deposit)||0,contractEnd:r.contractEnd||'',tenant:r.tenant||'',phone:r.phone||''})):[];
+      next.appointments=Array.isArray(next.appointments)?next.appointments:(Array.isArray(next.bookings)?next.bookings.map(b=>({...b,sourceSale:b.sourceSale||'legacy',stage:b.status==='confirmed'?'booked':'new',note:b.note||''})):[]);
+      next.issues=Array.isArray(next.issues)?next.issues:(Array.isArray(next.tickets)?next.tickets.map(t=>({...t,roomId:next.rooms.find(r=>r.code===t.room)?.id||'',createdBy:'legacy'})):[]);
+      return next;
+    }
+    function loadState(){
       try{
-        let d=JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if(d?.rooms&&d?.settings){
-          d.settings.contractTemplate=d.settings.contractTemplate||null;
-          d.settings.contractTemplateName=d.settings.contractTemplateName||'';
-          d.settings.sales=Array.isArray(d.settings.sales)?d.settings.sales:[];
-          delete d.settings.bank;
-          delete d.settings.account;
-          delete d.settings.accountName;
-          d.rooms.forEach(r=>{
-            if(!Array.isArray(r.images))r.images=r.image?[r.image]:[];
-            if(!Array.isArray(r.videos))r.videos=[];
-            if(!Array.isArray(r.tenants)){
-              r.tenants=r.tenant?[{id:'t'+r.id,name:r.tenant,phone:r.phone||'',cccd:'',moveIn:'',contractEnd:'',status:'living',deposit:Number(r.deposit)||0,note:''}]:[];
-            }
-            r.tenants=r.tenants.map(t=>({...t,birthDate:t.birthDate||'',birthPlace:t.birthPlace||'',address:t.address||''}));
-          });
-          if(!Array.isArray(d.cash))d.cash=[];
-          d.cash=d.cash.map(c=>({date:c.date||new Date().toISOString().slice(0,10),category:c.category||'Khác',room:c.room||'',method:c.method||'Tiền mặt',...c}));
-          return d;
-        }
-      }catch(e){}
-      let d=sample();localStorage.setItem(STORAGE_KEY,JSON.stringify(d));return d;
+        const saved=localStorage.getItem(STORE)||localStorage.getItem(OLD_STORE);
+        if(saved)return normalize(JSON.parse(saved));
+      }catch(error){console.error('Could not load saved app data',error)}
+      return seed();
     }
-    function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
-    function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('show'),2600)}
-    function openModal(id){document.getElementById(id).classList.add('open')}
-    function closeModal(id){document.getElementById(id).classList.remove('open')}
-    function calc(r){
-      const occupied=r.status==='occupied';
-      const electric=occupied*Math.max(0,r.eNew-r.eOld)*state.settings.electric;
-      const water=occupied*Math.max(0,r.wNew-r.wOld)*state.settings.water;
-      const service=occupied*230000;
-      const total=occupied?(Number(r.price)+electric+water+service+Number(r.extras||0)):0;
-      const paid=Number(r.paid||0);
-      return {electric,water,service,total,paid,remaining:Math.max(0,total-paid)};
+    state=loadState();
+    function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(error){console.error(error);notify('Không lưu được dữ liệu trên thiết bị','error')}}
+    function notify(message,type='ok'){const toast=el('toast');toast.textContent=message;toast.classList.toggle('error',type==='error');toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
+    function showModal(id){el(id).classList.add('open')}
+    function hideModal(id){el(id).classList.remove('open')}
+    function loggedIn(){return sessionStorage.getItem(AUTH)==='1'&&['admin','sale'].includes(sessionStorage.getItem(ROLE))}
+    function role(){return sessionStorage.getItem(ROLE)||''}
+    function currentSale(){return sessionStorage.getItem('qlpt_sale_id')||''}
+    function currentSaleName(){return sessionStorage.getItem('qlpt_sale_name')||''}
+    function visibleSections(){return role()==='admin'?['dashboard','rooms','leads','settings']:role()==='sale'?['rooms','leads']:[]}
+    function guardSection(name){
+      if(!loggedIn()||!visibleSections().includes(name)){activeSection=role()==='sale'?'rooms':'dashboard';return false}
+      return true;
     }
-    function getTenants(r){
-      if(Array.isArray(r.tenants))return r.tenants;
-      return r.tenant?[{id:'legacy',name:r.tenant,phone:r.phone||'',cccd:'',moveIn:'',contractEnd:'',status:'living',deposit:Number(r.deposit)||0,note:''}]:[];
+    function goSection(name){
+      if(!guardSection(name)){history.replaceState(null,'','#/'+activeSection);notify('Bạn không có quyền truy cập mục này','error')}
+      else{activeSection=name;history.replaceState(null,'','#/'+name)}
+      render();
     }
-
-    function renderGuest(){
-      document.getElementById('brandName').textContent='Quản lý Phòng Trọ';
-      const q=document.getElementById('search').value.toLowerCase();
-      const sf=document.getElementById('statusFilter').value,pf=document.getElementById('priceFilter').value;
-      const rooms=state.rooms.filter(r=>{
-        if(sf&&r.status!==sf)return false;
-        if(pf==='low'&&r.price>=3500000)return false;
-        if(pf==='mid'&&(r.price<3500000||r.price>4500000))return false;
-        if(pf==='high'&&r.price<=4500000)return false;
-        return !q||`${r.code} ${r.desc} ${r.amenities.join(' ')}`.toLowerCase().includes(q);
-      });
-      document.getElementById('roomGrid').innerHTML=rooms.length?rooms.map(r=>{
-        const statusText={available:'Còn trống',occupied:'Đã thuê',reserved:'Giữ chỗ'}[r.status];
-        return `<article class="card room-card">
-          <img class="room-photo" src="${escapeHtml(r.image||FALLBACK)}" onerror="this.src='${FALLBACK}'" alt="Phòng ${escapeHtml(r.code)}">
-          <div class="room-body">
-            <div class="room-head"><div><div class="room-code">Phòng ${escapeHtml(r.code)}</div><div class="room-meta">Tầng ${r.floor} · ${r.area} m²</div></div><div class="price">${money(r.price)}<br><small>/ tháng</small></div></div>
-            <span class="status ${r.status}">${statusText}</span>
-            <div class="actions"><button class="btn btn-light" onclick="openRoom('${r.id}')">Chi tiết</button><button class="btn btn-primary" onclick="openRoom('${r.id}',true)">Đặt / cọc</button></div>
-          </div>
-        </article>`;
-      }).join(''):`<div class="card empty">Không tìm thấy phòng phù hợp</div>`;
+    function guardHash(){
+      if(!loggedIn()){history.replaceState(null,'','#/login');activeSection='login';return}
+      const requested=(location.hash||'').replace(/^#\/?/,'')||'rooms';
+      if(!guardSection(requested)){history.replaceState(null,'','#/'+activeSection);notify('Không có quyền truy cập','error')}
+      else activeSection=requested;
+      render();
     }
-    window.openRoom=function(id,booking=false){
-      currentRoom=state.rooms.find(r=>r.id===id);
-      if(!currentRoom)return;
-      if(booking){
-        closeModal('roomModal');
-        openBooking();
-        return;
+    function login(user,password){
+      if(user==='admin'&&state.settings.adminPass&&password===String(state.settings.adminPass)){
+        sessionStorage.setItem(AUTH,'1');sessionStorage.setItem(ROLE,'admin');sessionStorage.removeItem('qlpt_sale_id');sessionStorage.removeItem('qlpt_sale_name');
+        activeSection='dashboard';history.replaceState(null,'','#/dashboard');render();return true;
       }
-      document.getElementById('modalRoomName').textContent='Phòng '+currentRoom.code;
-      document.getElementById('modalRoomPrice').textContent=money(currentRoom.price)+' / tháng';
-      const images=(currentRoom.images&&currentRoom.images.length)?currentRoom.images:(currentRoom.image?[currentRoom.image]:[FALLBACK]);
-      const videos=Array.isArray(currentRoom.videos)?currentRoom.videos:[];
-      document.getElementById('modalRoomMainMedia').innerHTML=`<img class="detail-img" src="${escapeHtml(images[0])}" onerror="this.src='${FALLBACK}'" alt="Ảnh phòng ${escapeHtml(currentRoom.code)}">`;
-      document.getElementById('modalRoomMediaStrip').innerHTML=[
-        ...images.map((src,i)=>`<button class="media-strip" style="padding:0;display:block;border:0;background:none" onclick="showRoomMedia('${escapeHtml(src)}','image')"><img src="${escapeHtml(src)}" onerror="this.src='${FALLBACK}'" alt="Ảnh ${i+1}"></button>`),
-        ...videos.map(src=>`<button style="padding:0;border:0;background:none" onclick="showRoomMedia('${escapeHtml(src)}','video')"><video src="${escapeHtml(src)}" muted></video></button>`)
-      ].join('');
-      document.getElementByById('modalRoomMeta').innerHTML=`<b>${escapeHtml(currentRoom.desc)}</b><p>${escapeHtml(currentRoom.amenities.join(' · '))}</p><small>Tầng ${currentRoom.floor} · ${currentRoom.area} m²</small>`;
-      openModal('roomModal');
+      const sale=state.settings.sales.find(item=>item.active!==false&&item.user===user&&item.pass===password);
+      if(!sale)return false;
+      sessionStorage.setItem(AUTH,'1');sessionStorage.setItem(ROLE,'sale');sessionStorage.setItem('qlpt_sale_id',sale.id);sessionStorage.setItem('qlpt_sale_name',sale.name);
+      activeSection='rooms';history.replaceState(null,'','#/rooms');render();return true;
     }
-    window.showRoomMedia=(src,type)=>{
-      document.getElementById('modalRoomMainMedia').innerHTML=type==='video'
-        ?`<video class="detail-img" src="${escapeHtml(src)}" controls playsinline></video>`
-        :`<img class="detail-img" src="${escapeHtml(src)}" onerror="this.src='${FALLBACK}'" alt="Ảnh phòng">`;
-    };
-    function openBooking(){
-      if(!currentRoom)return;
-      closeModal('roomModal');
-      document.getElementById('bookingTitle').textContent='Đặt/cọc phòng '+currentRoom.code;
-      const today=new Date().toISOString().slice(0,10);document.querySelector('#bookingForm [name=date]').value=today;
-      document.querySelector('#bookingForm [name=purpose]').value='deposit';
-      openModal('bookingModal');
+    function logout(){sessionStorage.removeItem(AUTH);sessionStorage.removeItem(ROLE);sessionStorage.removeItem('qlpt_sale_id');sessionStorage.removeItem('qlpt_sale_name');history.replaceState(null,'','#/login');render()}
+    function statusText(value){return ({available:'Còn trống',reserved:'Giữ chỗ',occupied:'Đã thuê'})[value]||'Còn trống'}
+    function statusPill(value){return `<span class="state-pill ${esc(value)}">${statusText(value)}</span>`}
+    function render(){
+      el('loginScreen').classList.toggle('hidden',loggedIn());
+      el('appShell').classList.toggle('hidden',!loggedIn());
+      if(!loggedIn()){updateLoginMode();return}
+      const isAdmin=role()==='admin';
+      el('roleBadge').textContent=isAdmin?'Chủ trọ':'Sale';
+      el('roleBadge').classList.toggle('sale',!isAdmin);
+      const sections=visibleSections();
+      if(!sections.includes(activeSection))activeSection=sections[0];
+      const nav=sections.map(name=>`<button class="nav-btn ${activeSection===name?'active':''}" data-section="${name}"><span class="nav-icon">${icons[name]}</span><span>${labels[name]}</span></button>`).join('');
+      el('sideNav').innerHTML=nav;el('mobileNav').innerHTML=nav;
+      document.querySelectorAll('[data-section]').forEach(button=>button.onclick=()=>goSection(button.dataset.section));
+      renderSection();
     }
-    document.getElementById('modalBooking').onclick=openBooking;
-    document.getElementById('bookingForm').onsubmit=e=>{
-      e.preventDefault();const f=new FormData(e.target);
-      state.bookings.unshift({id:'B'+Date.now(),roomId:currentRoom.id,roomCode:currentRoom.code,name:f.get('name').trim(),phone:f.get('phone').trim(),purpose:f.get('purpose'),date:f.get('date'),amount:Number(f.get('amount')||0),status:'pending'});
-      save();closeModal('bookingModal');closeModal('roomModal');e.target.reset();toast('Đã gửi yêu cầu đặt phòng');
-    };
-    document.getElementById('ticketForm').onsubmit=e=>{
-      e.preventDefault();const f=new FormData(e.target);
-      state.tickets.unshift({id:'T'+Date.now(),room:f.get('room'),title:f.get('title').trim(),desc:f.get('desc').trim(),status:'open',cost:0,created:new Date().toISOString()});
-      save();closeModal('ticketModal');e.target.reset();toast('Đã gửi báo cáo sự cố');
-    };
-
-    function showSecondary(type){
-      document.getElementById('guestHome').classList.add('hidden');document.getElementById('guestSecondary').classList.remove('hidden');
-      const el=document.getElementById('guestSecondary');
-      if(type==='admin')return location.hash='#/admin';
-      if(type==='rules')el.innerHTML=`<div class="card section-inner"><h2>Nội quy nhà trọ</h2><ul><li>Giữ yên tĩnh sau 22h.</li><li>Không dùng thiết bị nguy hiểm, cháy nổ.</li><li>Đóng tiền phòng trước ngày 05 hàng tháng.</li><li>Báo quản lý khi có sự cố.</li></ul></div>`;
-      if(type==='contact')el.innerHTML=`<div class="card section-inner"><h2>Liên hệ chủ trọ</h2><p>${escapeHtml(state.settings.address)}</p><a class="btn btn-primary" style="display:inline-block;text-decoration:none" href="tel:${state.settings.phone.replace(/\D/g,'')}">Gọi ${escapeHtml(state.settings.phone)}</a></div>`;
-      if(type==='booking')el.innerHTML=`<div class="card section-inner"><h2>Đơn đặt phòng/cọc</h2>${state.bookings.length?state.bookings.map(b=>`<p><b>${escapeHtml(b.roomCode)}</b> — ${escapeHtml(b.name)} · ${b.status==='confirmed'?'Đã duyệt':'Chờ duyệt'}</p>`).join(''):'<p style="color:var(--muted)">Chưa có đơn đặt phòng.</p>'}</div>`;
-      if(type==='ticket')el.innerHTML=`<div class="card section-inner"><h2>Gửi báo cáo sự cố</h2><button class="btn btn-rose" onclick="openTicket()">Mở form báo sự cố</button></div>`;
+    function pageHeader(title,description,action=''){return `<div class="page-head"><div><h1>${title}</h1><p>${description}</p></div>${action}</div>`}
+    function renderSection(){
+      const content=el('mainContent');
+      if(activeSection==='dashboard'&&role()==='admin')content.innerHTML=renderDashboard();
+      else if(activeSection==='rooms')content.innerHTML=renderRooms();
+      else if(activeSection==='leads')content.innerHTML=renderLeads();
+      else if(activeSection==='settings'&&role()==='admin')content.innerHTML=renderSettings();
+      else{activeSection=role()==='sale'?'rooms':'dashboard';renderSection()}
+      bindSectionActions();
     }
-    function openTicket(){
-      document.getElementById('ticketRoom').innerHTML=state.rooms.map(r=>`<option value="${r.code}">Phòng ${escapeHtml(r.code)}</option>`).join('');
-      openModal('ticketModal');
-    }
-
-    function route(){
-      const admin=location.hash==='#/admin';
-      const role=sessionStorage.getItem(ROLE_KEY)||'admin';
-      document.getElementById('guestApp').classList.toggle('hidden',admin);
-      document.getElementById('adminApp').classList.toggle('hidden',!admin||sessionStorage.getItem(AUTH_KEY)!=='1');
-      document.getElementById('adminLogin').classList.toggle('hidden',!admin||sessionStorage.getItem(AUTH_KEY)==='1');
-      document.querySelector('.bottom-nav').classList.toggle('hidden',admin);
-      if(admin&&sessionStorage.getItem(AUTH_KEY)==='1'){
-        applyRoleUI(role);
-        renderAdmin();
-      }
-    }
-    document.getElementById('loginForm').onsubmit=e=>{
-      e.preventDefault();
-      const user=document.getElementById('loginUser').value.trim();
-      const pass=document.getElementById('loginPass').value;
-      if(user==='admin'&&pass===state.settings.adminPass){
-        sessionStorage.setItem(AUTH_KEY,'1');sessionStorage.setItem(ROLE_KEY,'admin');route();toast('Đăng nhập chủ trọ thành công');
-      }else{
-        const sale=(state.settings.sales||[]).find(s=>s.active!==false&&s.user===user&&s.pass===pass);
-        if(sale){
-          sessionStorage.setItem(AUTH_KEY,'1');sessionStorage.setItem(ROLE_KEY,'sale');sessionStorage.setItem('qlpt_sale_name',sale.name||user);route();toast('Đăng nhập cộng tác viên thành công');
-        }else toast('Sai tài khoản hoặc mật khẩu');
-      }
-    };
-    document.getElementById('backGuest').onclick=()=>location.hash='#/';
-    document.getElementById('adminGuest').onclick=()=>location.hash='#/';
-    document.getElementById('logout').onclick=()=>{sessionStorage.removeItem(AUTH_KEY);sessionStorage.removeItem(ROLE_KEY);sessionStorage.removeItem('qlpt_sale_name');location.hash='#/'};
-
-    function applyRoleUI(role){
-      const allowed=role==='sale'?['rooms','orders']:['dashboard','rooms','cash','orders','settings'];
-      document.querySelectorAll('.tab').forEach(tab=>{
-        tab.style.display=allowed.includes(tab.dataset.tab)?'':'none';
-        if(tab.classList.contains('active')&&!allowed.includes(tab.dataset.tab)){
-          tab.classList.remove('active');
-        }
-      });
-      const firstAllowed=document.querySelector(`.tab[data-tab="${allowed[0]}"]`);
-      if(role==='sale'){
-        document.querySelectorAll('[id^="tab-"]').forEach(section=>{
-          section.classList.toggle('hidden',!allowed.includes(section.id.replace('tab-','')));
-        });
-        document.querySelector('#adminApp .brand span:last-child').textContent=`Sale: ${sessionStorage.getItem('qlpt_sale_name')||'Cộng tác viên'}`;
-        if(firstAllowed&&!document.querySelector('.tab.active'))firstAllowed.classList.add('active');
-      }else{
-        document.querySelector('#adminApp .brand span:last-child').textContent='Trang quản trị';
-      }
-    }
-
-    function renderAdmin(){
-      const occupied=state.rooms.filter(r=>r.status==='occupied');
-      const revenue=occupied.reduce((n,r)=>n+calc(r).total,0),paid=occupied.reduce((n,r)=>n+calc(r).paid,0);
-      const expense=state.cash.filter(c=>c.type==='expense').reduce((n,c)=>n+Number(c.amount),0);
-      const income=state.cash.filter(c=>c.type==='income').reduce((n,c)=>n+Number(c.amount),0);
-      document.getElementById('tab-dashboard').innerHTML=`<div class="kpis">
-        <div class="card kpi"><div class="kpi-label">Doanh thu kỳ</div><div class="kpi-value">${money(revenue)}</div></div>
-        <div class="card kpi"><div class="kpi-label">Đã thu</div><div class="kpi-value" style="color:#059669">${money(paid)}</div></div>
-        <div class="card kpi"><div class="kpi-label">Công nợ</div><div class="kpi-value" style="color:#dc2626">${money(revenue-paid)}</div></div>
-        <div class="card kpi"><div class="kpi-label">Chi phí</div><div class="kpi-value">${money(expense)}</div></div>
-        <div class="card kpi"><div class="kpi-label">Sổ thu thêm</div><div class="kpi-value" style="color:#059669">${money(income)}</div></div>
-        <div class="card kpi"><div class="kpi-label">Số dư sổ quỹ</div><div class="kpi-value" style="color:#4338ca">${money(income-expense)}</div></div>
-      </div>`;
-      document.getElementById('tab-rooms').innerHTML=`<div class="card section-inner"><div class="page-title"><h1>Quản lý phòng</h1><button class="btn btn-primary" onclick="addRoom()">+ Thêm phòng</button></div><div class="table-wrap"><table><thead><tr><th>Phòng</th><th>Trạng thái</th><th>Giá</th><th>Khách thuê</th><th></th></tr></thead><tbody>${state.rooms.map(r=>{
-        const living=getTenants(r).filter(t=>t.status!=='moved');
-        return `<tr><td><b>${escapeHtml(r.code)}</b></td><td>${{available:'Còn trống',occupied:'Đã thuê',reserved:'Giữ chỗ'}[r.status]}</td><td>${money(r.price)}</td><td>${living.length?living.map(t=>escapeHtml(t.name)).join('<br>'):'—'}${living.length?'':' '}<small style="color:var(--muted)">(${getTenants(r).length} người)</small></td><td><button class="btn btn-light" onclick="editRoom('${r.id}')">Sửa</button> <button class="btn btn-primary" onclick="manageTenants('${r.id}')">Khách/CCCD</button></td></tr>`;
-      }).join('')}</tbody></table></div></div>`;
-      const cashIncome=state.cash.filter(c=>c.type==='income').reduce((n,c)=>n+Number(c.amount||0),0);
-      const cashExpense=state.cash.filter(c=>c.type==='expense').reduce((n,c)=>n+Number(c.amount||0),0);
-      document.getElementById('tab-cash').innerHTML=`<div class="card section-inner"><h2>Sổ thu chi chi phí</h2>
-        <div class="cash-summary"><div class="income-box"><small>Tổng thu</small><br><b>${money(cashIncome)}</b></div><div class="expense-box"><small>Tổng chi</small><br><b>${money(cashExpense)}</b></div><div class="balance-box"><small>Số dư</small><br><b>${money(cashIncome-cashExpense)}</b></div></div>
-        <form id="cashForm" class="form-grid">
-          <select name="type" class="field" id="cashType"><option value="expense">Khoản chi</option><option value="income">Khoản thu</option></select>
-          <input name="date" class="field" type="date" value="${new Date().toISOString().slice(0,10)}" required>
-          <select name="category" class="field"><option>Điện tổng</option><option>Nước tổng</option><option>Internet</option><option>Sửa chữa & bảo trì</option><option>Vệ sinh & rác</option><option>Thu tiền phòng</option><option>Thu cọc</option><option>Thu khác</option><option>Chi phí khác</option></select>
-          <select name="room" class="field"><option value="">Không gắn phòng</option>${state.rooms.map(r=>`<option value="${escapeHtml(r.code)}">Phòng ${escapeHtml(r.code)}</option>`).join('')}</select>
-          <input name="amount" class="field" type="number" min="1000" step="1000" placeholder="Số tiền (đ) *" required>
-          <select name="method" class="field"><option>Tiền mặt</option><option>Ngân hàng</option></select>
-          <textarea name="note" class="field full" rows="2" placeholder="Diễn giải chi tiết *" required></textarea>
-          <button class="btn btn-dark full">Lưu sổ thu chi</button>
-        </form>
-        <div class="cash-filter"><input id="cashSearch" class="field" placeholder="Tìm diễn giải / phòng"><select id="cashTypeFilter" class="field"><option value="">Tất cả loại</option><option value="income">Chỉ khoản thu</option><option value="expense">Chỉ khoản chi</option></select><input id="cashDateFilter" class="field" type="month"></div>
-        <div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Danh mục</th><th>Phòng</th><th>Diễn giải</th><th>Thanh toán</th><th>Số tiền</th><th></th></tr></thead><tbody id="cashRows"></tbody></table></div>
-      </div>`;
-      document.getElementById('tab-orders').innerHTML=`<div class="card section-inner"><h2>Đơn đặt phòng / hẹn xem / cọc</h2>${state.bookings.length?state.bookings.map(b=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(b.roomCode)} · ${escapeHtml(b.name)}</b><br><small>${b.purpose==='deposit'?'Đặt cọc':'Hẹn xem phòng'} · ${escapeHtml(b.phone)} · ${escapeHtml(b.date)}${b.amount?` · Cọc ${money(b.amount)}`:''}</small></div><button class="btn ${b.status==='confirmed'?'btn-light':'btn-primary'}" onclick="approveBooking('${b.id}')">${b.status==='confirmed'?'Đã duyệt':'Duyệt'}</button></div>`).join(''):'<p style="color:var(--muted)">Chưa có đơn.</p>'}<h2>Sự cố</h2>${state.tickets.length?state.tickets.map(t=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${escapeHtml(t.room)} · ${escapeHtml(t.title)}</b><br><small>${escapeHtml(t.desc)}</small></div><button class="btn ${t.status==='done'?'btn-light':'btn-rose'}" onclick="resolveTicket('${t.id}')">${t.status==='done'?'Đã xong':'Xử lý'}</button></div>`).join(''):'<p style="color:var(--muted)">Không có sự cố.</p>'}</div>`;
-      document.getElementById('tab-settings').innerHTML=`<form id="settingsForm" class="card section-inner form-grid"><h2 class="full" style="margin:0">Cấu hình</h2><input name="brand" class="field" value="${escapeHtml(state.settings.brand)}" placeholder="Tên khu trọ"><input name="phone" class="field" value="${escapeHtml(state.settings.phone)}" placeholder="Hotline"><input name="address" class="field full" value="${escapeHtml(state.settings.address)}" placeholder="Địa chỉ"><input name="electric" class="field" type="number" value="${state.settings.electric}" placeholder="Giá điện/kWh"><input name="water" class="field" type="number" value="${state.settings.water}" placeholder="Giá nước/m³"><button class="btn btn-primary full">Lưu cấu hình</button><button type="button" class="btn btn-dark full" onclick="openContractModal()">Hợp đồng & Excel khách thuê</button><button type="button" class="btn btn-light full" onclick="exportData()">Xuất sao lưu JSON</button></form>
-      <div class="card section-inner" style="margin-top:12px"><h2>Tài khoản cộng tác viên sale</h2><form id="saleForm" class="form-grid"><input name="name" class="field" placeholder="Tên sale *" required><input name="user" class="field" placeholder="Tài khoản sale *" required><input name="pass" class="field" type="password" placeholder="Mật khẩu *" required><button class="btn btn-primary full">Thêm tài khoản sale</button></form><div id="saleList" class="stack" style="margin-top:12px"></div></div>`;
-      const cf=document.getElementById('cashForm');
-      if(cf)cf.onsubmit=e=>{
-        e.preventDefault();const f=new FormData(e.target);
-        state.cash.unshift({id:'C'+Date.now(),date:f.get('date'),type:f.get('type'),category:f.get('category'),room:f.get('room'),amount:Number(f.get('amount')),method:f.get('method'),note:f.get('note').trim()});
-        save();renderAdmin();toast('Đã lưu sổ thu chi');
-      };
-      renderCashRows();
-      const sf=document.getElementById('settingsForm');if(sf)sf.onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);Object.assign(state.settings,{brand:f.get('brand'),phone:f.get('phone'),address:f.get('address'),electric:Number(f.get('electric')),water:Number(f.get('water'))});save();renderGuest();renderAdmin();toast('Đã lưu cấu hình')};
-      renderSaleList();
-      const saleForm=document.getElementById('saleForm');
-      if(saleForm)saleForm.onsubmit=e=>{
-        e.preventDefault();const f=new FormData(e.target);
-        const user=f.get('user').trim();
-        if(!user||user==='admin'||(state.settings.sales||[]).some(s=>s.user===user)){toast('Tài khoản sale không hợp lệ hoặc đã tồn tại','err');return;}
-        state.settings.sales=state.settings.sales||[];
-        state.settings.sales.push({id:'sale'+Date.now(),name:f.get('name').trim(),user,pass:f.get('pass'),active:true});
-        save();e.target.reset();renderSaleList();toast('Đã thêm tài khoản sale');
-      };
-    }
-    window.openContractModal=()=>{
-      document.getElementById('contractRoom').innerHTML=state.rooms.map(r=>`<option value="${r.id}">Phòng ${escapeHtml(r.code)}</option>`).join('');
-      updateContractTenants();
-      document.getElementById('contractTemplateStatus').textContent=state.settings.contractTemplateName
-        ?`Đã tải mẫu: ${escapeHtml(state.settings.contractTemplateName)}`
-        :'Chưa tải mẫu hợp đồng';
-      openModal('contractModal');
-    };
-    function updateContractTenants(){
-      const r=state.rooms.find(x=>x.id===document.getElementById('contractRoom').value)||state.rooms[0];
-      if(!r)return;
-      const tenants=getTenants(r);
-      document.getElementById('contractTenant').innerHTML=tenants.length
-        ?tenants.map(t=>`<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} - CCCD ${escapeHtml(t.cccd||'—')}</option>`).join('')
-        :'<option value="">Chưa có khách thuê</option>';
-    }
-    document.addEventListener('change',e=>{
-      if(e.target&&e.target.id==='contractRoom')updateContractTenants();
-      if(e.target&&e.target.id==='contractTemplateFile'){
-        const file=e.target.files[0];if(!file)return;
-        const reader=new FileReader();
-        reader.onload=ev=>{
-          state.settings.contractTemplate={name:file.name,type:file.type,base64:ev.target.result};
-          state.settings.contractTemplateName=file.name;save();
-          document.getElementById('contractTemplateStatus').textContent=`Đã tải mẫu: ${escapeHtml(file.name)}`;
-          toast('Đã lưu mẫu hợp đồng');
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-    function contractValues(r,t){
-      return {
-        '[HO_TEN]':t.name||'', '[NGAY_SINH]':t.birthDate||'', '[QUE_QUAN]':t.birthPlace||'', '[DIA_CHI]':t.address||'',
-        '[DIEN_THOAI]':t.phone||'', '[CCCD]':t.cccd||'', '[PHONG]':r.code||'', '[GIA_THUE]':money(r.price),
-        '[NGAY_O]':t.moveIn||'', '[NGAY_KET_THUC]':t.contractEnd||'', '[TEN_KHU_TRO]':state.settings.brand||'',
-        '[CHU_TRO]':'', '[DIA_CHI_KHU_TRO]':state.settings.address||''
-      };
-    }
-    function replaceContractPlaceholders(text,values){
-      let out=text;
-      Object.entries(values).forEach(([key,value])=>{out=out.split(key).join(String(value));});
-      return out;
-    }
-    window.generateContract=async()=>{
-      const r=state.rooms.find(x=>x.id===document.getElementById('contractRoom').value);
-      const tenantId=document.getElementById('contractTenant').value;
-      const t=r&&getTenants(r).find(x=>x.id===tenantId);
-      if(!r||!t)return toast('Hãy chọn phòng và khách thuê','err');
-      const template=state.settings.contractTemplate;
-      if(!template)return toast('Hãy tải mẫu hợp đồng trước');
-      const values=contractValues(r,t);
-      if(template.name.toLowerCase().endsWith('.docx')&&window.JSZip){
-        try{
-          const base64=template.base64.split(',')[1];
-          const zip=await JSZip.loadAsync(base64,{base64:true});
-          const doc=zip.file('word/document.xml');
-          if(!doc)return toast('Mẫu DOCX không hợp lệ','err');
-          const xml=await doc.async('text');
-          zip.file('word/document.xml',replaceContractPlaceholders(xml,values));
-          const blob=await zip.generateAsync({type:'blob'});
-          const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Hop-dong-${r.code}-${t.name}.docx`;a.click();
-          toast('Đã tải hợp đồng DOCX');
-        }catch(e){toast('Không thể xửn mẫu DOCX','err')}
-      }else{
-        let text='';
-        if(template.base64.startsWith('data:')){
-          text=decodeURIComponent(template.base64.split(',')[1].split('').map(c=>c).join(''));
-          try{text=atob(template.base64.split(',')[1])}catch(e){}
-        }
-        text=replaceContractPlaceholders(text,values);
-        if(!text||text===template.base64)text=replaceContractPlaceholders(`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nHỢP ĐỒNG THUÊ PHÒNG\n\nHọ tên: [HO_TEN]\nNgày sinh: [NGAY_SINH]\nQuê quán: [QUE_QUAN]\nĐịa chỉ: [DIA_CHI]\nSố điện thoại: [DIEN_THOAI]\nCCCD: [CCCD]\nPhòng: [PHONG]\nGiá thuê: [GIA_THUE]\nNgày ở: [NGAY_O]\nNgày kết thúc: [NGAY_KET_THUC]`,values);
-        const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
-        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Hop-dong-${r.code}-${t.name}.txt`;a.click();
-        toast('Đã tải hợp đồng');
-      }
-    };
-    window.exportTenantsExcel=()=>{
-      const rows=[['Phòng','Họ tên','Ngày sinh','Quê quán','Địa chỉ','Số điện thoại','CCCD','Ngày bắt đầu','Ngày kết thúc','Tiền cọc','Trạng thái','Ghi chú']];
-      state.rooms.forEach(r=>getTenants(r).forEach(t=>rows.push([r.code,t.name,t.birthDate||'',t.birthPlace||'',t.address||'',t.phone||'',t.cccd||'',t.moveIn||'',t.contractEnd||'',t.deposit||0,t.status==='moved'?'Đã chuyển đi':'Đang ở',t.note||''])));
-      const csv='\uFEFF'+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-      const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='danh-sach-khach-thue.csv';a.click();
-      toast('Đã xuất Excel CSV');
-    };
-    function renderCashRows(){
-      const search=document.getElementById('cashSearch');
-      const type=document.getElementById('cashTypeFilter');
-      const month=document.getElementById('cashDateFilter');
-      if(!search||!type||!month)return;
-      const draw=()=>{
-        const q=(search.value||'').toLowerCase();
-        const rows=state.cash.filter(c=>{
-          if(type.value&&c.type!==type.value)return false;
-          if(month.value&&String(c.date||'').slice(0,7)!==month.value)return false;
-          return !q||`${c.note||''} ${c.category||''} ${c.room||''}`.toLowerCase().includes(q);
-        });
-        document.getElementById('cashRows').innerHTML=rows.length?rows.map(c=>`<tr>
-          <td>${escapeHtml(c.date||'—')}</td>
-          <td>${c.type==='income'?'<span style="color:#059669;font-weight:800">THU</span>':'<span style="color:#dc2626;font-weight:800">CHI</span>'}</td>
-          <td>${escapeHtml(c.category||'Khác')}</td>
-          <td>${escapeHtml(c.room||'—')}</td>
-          <td>${escapeHtml(c.note||'')}</td>
-          <td>${escapeHtml(c.method||'Tiền mặt')}</td>
-          <td><b>${c.type==='income'?'+':'-'}${money(c.amount)}</b></td>
-          <td><button class="btn btn-light" style="min-height:36px;padding:6px 10px" onclick="deleteCash('${c.id}')">Xóa</button></td>
-        </tr>`).join(''):`<tr><td colspan="8" class="empty" style="padding:24px">Không có giao dịch phù hợp.</td></tr>`;
-      };
-      [search,type,month].forEach(el=>el.oninput=draw);
-      [search,type,month].forEach(el=>el.onchange=draw);
-      draw();
-    }
-    window.deleteCash=id=>{
-      if(confirm('Xóa khoản thu chi này?')){
-        state.cash=state.cash.filter(c=>c.id!==id);
-        save();renderAdmin();toast('Đã xóa giao dịch');
-      }
-    };
-    let tenantRoomId=null;
-    window.manageTenants=id=>{
-      tenantRoomId=id;
-      const r=state.rooms.find(x=>x.id===id);if(!r)return;
-      document.getElementById('tenantModalTitle').textContent=`Khách thuê phòng ${r.code}`;
-      document.getElementById('tenantForm').reset();
-      document.querySelector('#tenantForm [name=tenantId]').value='';
-      document.querySelector('#tenantForm [name=moveIn]').value=new Date().toISOString().slice(0,10);
-      renderTenantList();
-      openModal('tenantModal');
-    };
-    function renderTenantList(){
-      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
-      const tenants=getTenants(r);
-      document.getElementById('tenantList').innerHTML=tenants.length?tenants.map(t=>`<div class="tenant-card">
-        <div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(t.name)}</b><span style="color:${t.status==='moved'?'#dc2626':'#059669'};font-weight:800">${t.status==='moved'?'Đã chuyển đi':'Đang ở'}</span></div>
-        <div class="tenant-meta">SĐT: ${escapeHtml(t.phone||'—')} · CCCD: ${escapeHtml(t.cccd||'—')}<br>Sinh: ${escapeHtml(t.birthDate||'—')} · Quê: ${escapeHtml(t.birthPlace||'—')}<br>Địa chỉ: ${escapeHtml(t.address||'—')}<br>Ở từ: ${escapeHtml(t.moveIn||'—')} · Hết HĐ: ${escapeHtml(t.contractEnd||'—')}<br>Cọc: ${money(t.deposit||0)}${t.note?'<br>'+escapeHtml(t.note):''}</div>
-        <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-light" onclick="editTenant('${t.id}')">Sửa</button><button class="btn btn-rose" onclick="removeTenant('${t.id}')">Xóa</button></div>
-      </div>`).join(''):'<div class="empty card" style="padding:24px">Chưa có khách thuê trong phòng.</div>';
-    }
-    window.editTenant=id=>{
-      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
-      const t=getTenants(r).find(x=>x.id===id);if(!t)return;
-      const f=document.getElementById('tenantForm');
-      f.elements.tenantId.value=t.id;f.elements.name.value=t.name||'';f.elements.phone.value=t.phone||'';f.elements.cccd.value=t.cccd||'';f.elements.moveIn.value=t.moveIn||'';f.elements.contractEnd.value=t.contractEnd||'';f.elements.status.value=t.status||'living';f.elements.deposit.value=t.deposit||0;f.elements.note.value=t.note||'';
-      if(f.elements.birthDate)f.elements.birthDate.value=t.birthDate||'';
-      if(f.elements.birthPlace)f.elements.birthPlace.value=t.birthPlace||'';
-      if(f.elements.address)f.elements.address.value=t.address||'';
-    };
-    window.removeTenant=id=>{
-      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
-      r.tenants=getTenants(r).filter(t=>t.id!==id);
-      r.people=r.tenants.filter(t=>t.status!=='moved').length;
-      save();renderTenantList();renderAdmin();toast('Đã xóa khách khỏi phòng');
-    };
-    document.getElementById('tenantForm').onsubmit=e=>{
-      e.preventDefault();
-      const r=state.rooms.find(x=>x.id===tenantRoomId);if(!r)return;
-      const f=new FormData(e.target);const id=f.get('tenantId');
-      const data={id:id||'t'+Date.now(),name:f.get('name').trim(),phone:f.get('phone').trim(),cccd:f.get('cccd').trim(),birthDate:f.get('birthDate')||'',birthPlace:f.get('birthPlace')||'',address:f.get('address')||'',moveIn:f.get('moveIn'),contractEnd:f.get('contractEnd')||'',status:f.get('status'),deposit:Number(f.get('deposit')||0),note:f.get('note').trim()};
-      r.tenants=getTenants(r);
-      const index=r.tenants.findIndex(t=>t.id===id);
-      if(index>=0)r.tenants[index]=data;else r.tenants.push(data);
-      r.people=r.tenants.filter(t=>t.status!=='moved').length;
-      r.tenant=r.tenants.filter(t=>t.status!=='moved').map(t=>t.name).join(', ');
-      r.phone=r.tenants.find(t=>t.status!=='moved')?.phone||r.phone||'';
-      r.deposit=r.tenants.reduce((n,t)=>n+(t.status==='living'?Number(t.deposit||0):0),0);
-      save();e.target.reset();renderTenantList();renderAdmin();toast('Đã lưu thông tin khách thuê');
-    };
-    function renderSaleList(){
-      const box=document.getElementById('saleList');if(!box)return;
+    function renderDashboard(){
+      const counts={available:0,reserved:0,occupied:0};state.rooms.forEach(room=>counts[room.status]=(counts[room.status]||0)+1);
+      const newAppointments=state.appointments.filter(item=>item.stage==='new').length;
+      const openIssues=state.issues.filter(item=>item.status!=='done').length;
       const sales=state.settings.sales||[];
-      box.innerHTML=sales.length?sales.map(s=>`<div class="tenant-card" style="display:flex;justify-content:space-between;gap:8px"><div><b>${escapeHtml(s.name)}</b><div class="tenant-meta">Tài khoản: ${escapeHtml(s.user)} · ${s.active===false?'Tạm khóa':'Đang hoạt động'}</div></div><div style="display:flex;gap:6px"><button class="btn btn-light" style="min-height:36px" onclick="toggleSale('${s.id}')">${s.active===false?'Mở':'Khóa'}</button><button class="btn btn-rose" style="min-height:36px" onclick="deleteSale('${s.id}')">Xóa</button></div></div>`).join(''):'<div class="empty card" style="padding:20px">Chưa có tài khoản sale.</div>';
+      const saleRows=sales.map(sale=>{
+        const leads=state.appointments.filter(item=>item.sourceSale===sale.id);
+        const closed=leads.filter(item=>item.stage==='booked');
+        const closedRooms=new Set(closed.map(item=>item.roomId).filter(Boolean));
+        return `<tr><td><b>${esc(sale.name)}</b></td><td>${leads.length}</td><td>${closed.length}</td><td>${closedRooms.size}</td><td>${leads.filter(item=>item.stage==='cancelled').length}</td></tr>`;
+      }).join('');
+      return `${pageHeader('Tổng quan','Tình hình phòng và hoạt động trong ngày')}
+        <div class="metrics">
+          ${metric('Phòng trống',counts.available,'Có thể hẹn xem','available')}
+          ${metric('Giữ chỗ',counts.reserved,'Đang chờ xử lý','reserved')}
+          ${metric('Đã thuê',counts.occupied,`${state.rooms.length} phòng tổng`,'occupied')}
+          ${metric('Lịch hẹn mới',newAppointments,'Cần liên hệ','')}
+          ${metric('Sự cố đang mở',openIssues,'Chưa hoàn tất','')}
+        </div>
+        <div class="panel panel-pad"><h2 style="font-size:16px;margin:0 0 10px">Hiệu suất Sale</h2>
+        ${sales.length?`<div class="table-wrap"><table class="sales-table"><thead><tr><th>Cộng tác viên</th><th>Lịch hẹn</th><th>Khách chốt</th><th>Phòng chốt</th><th>Hủy</th></tr></thead><tbody>${saleRows}</tbody></table></div>`:'<div class="empty">Chưa tạo tài khoản Sale</div>'}</div>`;
     }
-    window.toggleSale=id=>{
-      const sale=(state.settings.sales||[]).find(s=>s.id===id);if(!sale)return;
-      sale.active=sale.active===false?true:false;save();renderSaleList();toast(sale.active?'Đã mở tài khoản sale':'Đã khóa tài khoản sale');
-    };
-    window.deleteSale=id=>{
-      if(!confirm('Xóa tài khoản cộng tác viên sale này?'))return;
-      state.settings.sales=(state.settings.sales||[]).filter(s=>s.id!==id);save();renderSaleList();toast('Đã xóa tài khoản sale');
-    };
-    function switchTab(name){
-      const role=sessionStorage.getItem(ROLE_KEY)||'admin';
-      if(role==='sale'&&!['rooms','orders'].includes(name))return;
-      document.querySelectorAll('[id^="tab-"]').forEach(e=>e.classList.toggle('hidden',e.id!==`tab-${name}`));
-      document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.tab===name));
-      if(name==='dashboard'||name==='rooms'||name==='cash'||name==='orders'||name==='settings')renderAdmin();
+    function metric(title,value,note,status){return `<div class="panel metric"><div class="metric-label">${title}</div><div class="metric-value num">${value}</div><div class="metric-note">${note}</div>${status?statusPill(status):''}</div>`}
+    function renderRooms(){
+      const isAdmin=role()==='admin';
+      const action=isAdmin?'<button class="btn btn-primary" data-action="add-room">+ Thêm phòng</button>':'<button class="btn btn-blue" data-action="new-appointment">+ Hẹn khách xem</button>';
+      const filters=`<div class="filter-row">${[['all','Tất cả'],['available','Còn trống'],['reserved','Giữ chỗ'],['occupied','Đã thuê']].map(([key,title])=>`<button class="chip ${roomFilter===key?'active':''}" data-filter="${key}">${title}</button>`).join('')}</div>`;
+      const rooms=state.rooms.filter(room=>roomFilter==='all'||room.status===roomFilter);
+      const cards=rooms.map(room=>roomCard(room,isAdmin)).join('');
+      return `${pageHeader('Quản lý phòng',isAdmin?'Quản lý trạng thái, giá thuê và khách đang ở':'Xem phòng, chia sẻ thông tin và ghi nhận khách quan tâm',action)}
+        <div class="rooms-toolbar"><input class="field search" id="roomSearch" placeholder="Tìm mã phòng, khách thuê..."></div>${filters}
+        <div class="room-grid" id="roomGrid">${cards||'<div class="panel empty">Không có phòng phù hợp</div>'}</div>`;
     }
-    window.quickPay=id=>{
-      const r=state.rooms.find(x=>x.id===id),b=calc(r);if(!r||b.remaining<=0)return toast('Phòng đã thanh toán đủ');
-      r.paid+=b.remaining;state.cash.unshift({id:'C'+Date.now(),date:new Date().toISOString().slice(0,10),type:'income',category:'Thu tiền phòng',amount:b.remaining,note:`Thu đủ phòng ${r.code}`});save();renderAdmin();toast('Đã thu đủ tiền phòng');
+    function roomCard(room,isAdmin){
+      const photo=(room.images&&room.images[0])||fallback;
+      const tenant=room.tenant?`<div class="room-tenant"><b>Khách:</b> ${esc(room.tenant)} ${room.phone?`· <a href="tel:${esc(room.phone)}">${esc(room.phone)}</a>`:''}<br>${room.contractEnd?`Hết hạn HĐ: <span class="num">${esc(room.contractEnd)}</span>`:''}</div>`:'';
+      const actions=isAdmin
+        ?`<button class="btn btn-light" data-action="edit-room" data-id="${esc(room.id)}">Sửa</button><button class="btn btn-danger" data-action="delete-room" data-id="${esc(room.id)}">Xóa</button>`
+        :`<button class="btn btn-blue" data-action="share-room" data-id="${esc(room.id)}">Copy thông tin gửi Zalo</button>${room.status==='available'?`<button class="btn btn-green" data-action="reserve-room" data-id="${esc(room.id)}">Đánh dấu giữ chỗ</button>`:room.status==='reserved'?(room.reservedBy===currentSale()?`<button class="btn btn-light" data-action="reserve-room" data-id="${esc(room.id)}">Bỏ giữ chỗ</button>`:'<button class="btn btn-light" disabled>Sale khác đang giữ</button>'):''}`;
+      const gallery=(room.images||[]).length>1?`<div class="room-thumbs">${room.images.slice(1).map(image=>`<img src="${esc(image)}" alt="Ảnh phòng ${esc(room.code)}" loading="lazy">`).join('')}</div>`:'';
+      const videos=(room.videos||[]).map(video=>`<video class="room-video" controls playsinline preload="metadata" src="${esc(video)}"></video>`).join('');
+      return `<article class="panel room-card" data-room-card data-search="${esc(`${room.code} ${room.tenant} ${room.phone}`.toLowerCase())}">
+        <img class="room-image" src="${esc(photo)}" onerror="this.src='${fallback}'" alt="Phòng ${esc(room.code)}">
+        <div class="room-details"><div class="room-top"><div><div class="room-name">Phòng ${esc(room.code)}</div><div class="room-sub">Tầng ${esc(room.floor||'—')} · ${esc(room.area||'—')} m²</div></div><div class="room-price num">${money(room.price)}<br><span class="muted small">/ tháng</span></div></div>
+          ${statusPill(room.status)}${tenant}${gallery}${videos}<div class="card-actions">${actions}</div></div>
+      </article>`;
+    }
+    function renderLeads(){
+      const isAdmin=role()==='admin';
+      const appAction=`<button class="btn btn-blue" data-action="new-appointment">+ Tạo lịch hẹn</button>`;
+      const issueAction=`<button class="btn btn-light" data-action="new-issue">+ Báo cáo sự cố</button>`;
+      const appointments=state.appointments.filter(item=>isAdmin||item.sourceSale===currentSale());
+      const issues=state.issues.filter(item=>isAdmin||item.createdBy===currentSale());
+      return `${pageHeader('Đặt phòng / Sự cố','Theo dõi khách hẹn xem và xử lý yêu cầu',appAction)}
+        <div class="two-col"><section><div class="page-head"><div><h2 style="font-size:16px;margin:0">Lịch hẹn khách xem</h2><p>Cập nhật tiến độ chăm sóc khách</p></div></div>
+          <div class="request-list">${appointments.length?appointments.map(appointmentCard).join(''):'<div class="panel empty">Chưa có lịch hẹn</div>'}</div>
+        </section><section><div class="page-head"><div><h2 style="font-size:16px;margin:0">Báo cáo sự cố</h2><p>Yêu cầu sửa chữa từ Sale</p></div>${issueAction}</div>
+          <div class="request-list">${issues.length?issues.map(issueCard).join(''):'<div class="panel empty">Chưa có sự cố</div>'}</div>
+        </section></div>`;
+    }
+    function appointmentCard(item){
+      const room=state.rooms.find(record=>record.id===item.roomId);
+      const stages={new:'Mới',contacted:'Đã liên hệ',viewed:'Đã xem',booked:'Chốt',cancelled:'Hủy'};
+      const stageClass=item.stage==='new'?'new':(['booked','cancelled'].includes(item.stage)?'closed':'');
+      const mayUpdate=role()==='admin'||item.sourceSale===currentSale();
+      const sale=state.settings.sales.find(record=>record.id===item.sourceSale);
+      return `<article class="panel request-card"><div class="request-head"><div><div class="request-title">${esc(item.name)} · ${esc(room?.code||item.roomCode||'Phòng?')}</div><div class="request-meta">${esc(item.date||'Chưa chọn ngày')} · Sale: ${esc(sale?.name||item.sourceSale||'—')}<br>${esc(item.note||'Chưa có ghi chú')}</div></div><span class="request-status ${stageClass}">${stages[item.stage]||'Mới'}</span></div>
+        <div class="request-actions"><a class="btn btn-green" href="tel:${esc((item.phone||'').replace(/\\D/g,''))}">Gọi khách</a><a class="btn btn-light" target="_blank" rel="noopener" href="https://zalo.me/${esc((item.phone||'').replace(/\\D/g,''))}">Nhắn Zalo</a>
+        ${mayUpdate?`<select class="field" data-stage="${esc(item.id)}">${Object.entries(stages).map(([key,label])=>`<option value="${key}" ${item.stage===key?'selected':''}>${label}</option>`).join('')}</select><button class="btn btn-light" data-action="edit-note" data-id="${esc(item.id)}">Ghi chú</button>`:''}</div>
+      </article>`;
+    }
+    function issueCard(item){
+      const room=state.rooms.find(record=>record.id===item.roomId);
+      return `<article class="panel request-card"><div class="request-head"><div><div class="request-title">${esc(item.title)} · ${esc(room?.code||'Phòng?')}</div><div class="request-meta">${esc(item.description)}<br>${esc(item.createdAt||'')}</div></div><span class="request-status ${item.status==='done'?'closed':'new'}">${item.status==='done'?'Đã xử lý':'Đang mở'}</span></div>
+        ${role()==='admin'&&item.status!=='done'?`<div class="request-actions"><button class="btn btn-green" data-action="resolve-issue" data-id="${esc(item.id)}">Đánh dấu đã xử lý</button></div>`:''}</article>`;
+    }
+    function renderSettings(){
+      const sales=state.settings.sales||[];
+      return `${pageHeader('Cấu hình & Tài khoản Sale','Quản lý thông tin khu trọ, cộng tác viên và sao lưu')}
+        <div class="two-col"><section class="panel panel-pad"><h2 style="font-size:16px">Thông tin khu trọ</h2>
+          <form id="settingsForm" class="stack"><label class="form-label">Tên khu trọ<input class="field" name="brand" value="${esc(state.settings.brand)}" required></label><label class="form-label">Địa chỉ<input class="field" name="address" value="${esc(state.settings.address||'')}"></label><label class="form-label">Hotline<input class="field" name="phone" value="${esc(state.settings.phone||'')}"></label><button class="btn btn-primary">Lưu cấu hình</button></form>
+          <hr class="divider"><h3 style="font-size:14px">Đổi mật khẩu Chủ trọ</h3><form id="adminPasswordForm" class="stack"><input class="field" name="password" type="password" minlength="8" placeholder="Mật khẩu mới, tối thiểu 8 ký tự" required><input class="field" name="confirm" type="password" minlength="8" placeholder="Xác nhận mật khẩu mới" required><button class="btn btn-light">Cập nhật mật khẩu</button></form>
+          <hr class="divider"><div class="stack"><button class="btn btn-light" data-action="export">Xuất JSON sao lưu</button><label class="btn btn-light" style="display:grid;place-items:center;cursor:pointer">Nhập JSON sao lưu<input id="importFile" type="file" accept=".json,application/json" hidden></label></div>
+        </section><section class="panel panel-pad"><h2 style="font-size:16px">Tài khoản cộng tác viên</h2>
+          <form id="saleForm" class="stack"><input class="field" name="name" placeholder="Tên Sale" required><input class="field" name="user" placeholder="Tài khoản" required><input class="field" type="password" name="pass" minlength="6" placeholder="Mật khẩu, tối thiểu 6 ký tự" required><button class="btn btn-blue">Tạo tài khoản Sale</button></form>
+          <div class="stack" style="margin-top:14px">${sales.length?sales.map(sale=>`<div class="request-card" style="border:1px solid var(--line);border-radius:14px"><div class="request-head"><div><b>${esc(sale.name)}</b><div class="request-meta">${esc(sale.user)} · ${sale.active===false?'Đã khóa':'Đang hoạt động'}</div></div><div class="request-actions"><button class="btn btn-light" data-action="toggle-sale" data-id="${esc(sale.id)}">${sale.active===false?'Mở':'Khóa'}</button><button class="btn btn-light" data-action="password-sale" data-id="${esc(sale.id)}">Đổi MK</button><button class="btn btn-danger" data-action="delete-sale" data-id="${esc(sale.id)}">Xóa</button></div></div></div>`).join(''):'<div class="empty">Chưa có tài khoản Sale</div>'}</div>
+        </section></div>`;
+    }
+    function bindSectionActions(){
+      el('mainContent').onclick=async event=>{
+        const target=event.target.closest('[data-action],[data-filter]');
+        if(!target)return;
+        if(target.dataset.filter){roomFilter=target.dataset.filter;renderSection();return}
+        const action=target.dataset.action,id=target.dataset.id;
+        if(action==='add-room'&&role()==='admin')openRoomForm();
+        if(action==='edit-room'&&role()==='admin')openRoomForm(id);
+        if(action==='delete-room'&&role()==='admin')deleteRoom(id);
+        if(action==='share-room')shareRoom(id);
+        if(action==='reserve-room'&&role()==='sale')reserveRoom(id);
+        if(action==='new-appointment')openAppointment();
+        if(action==='new-issue')openIssue();
+        if(action==='edit-note')editAppointmentNote(id);
+        if(action==='resolve-issue'&&role()==='admin')resolveIssue(id);
+        if(action==='export'&&role()==='admin')exportBackup();
+        if(action==='toggle-sale'&&role()==='admin')toggleSale(id);
+        if(action==='password-sale'&&role()==='admin')changeSalePassword(id);
+        if(action==='delete-sale'&&role()==='admin')deleteSale(id);
+      };
+      el('mainContent').oninput=event=>{
+        if(event.target.id==='roomSearch'){
+          const query=event.target.value.trim().toLowerCase();
+          document.querySelectorAll('[data-room-card]').forEach(card=>card.classList.toggle('hidden',!card.dataset.search.includes(query)));
+        }
+      };
+      el('mainContent').onchange=event=>{
+        if(event.target.matches('[data-stage]'))updateStage(event.target.dataset.stage,event.target.value);
+        if(event.target.id==='importFile'&&role()==='admin')importBackup(event.target.files[0]);
+      };
+      const settingsForm=el('settingsForm');
+      if(settingsForm)settingsForm.onsubmit=event=>{
+        event.preventDefault();if(role()!=='admin')return;
+        const form=new FormData(settingsForm);Object.assign(state.settings,{brand:form.get('brand').trim(),address:form.get('address').trim(),phone:form.get('phone').trim()});save();notify('Đã lưu cấu hình khu trọ');
+      };
+      const saleForm=el('saleForm');
+      if(saleForm)saleForm.onsubmit=event=>{
+        event.preventDefault();if(role()!=='admin')return;
+        const form=new FormData(saleForm),username=form.get('user').trim();
+        if(username==='admin'||state.settings.sales.some(item=>item.user===username)){notify('Tài khoản đã tồn tại','error');return}
+        state.settings.sales.push({id:`sale-${Date.now()}`,name:form.get('name').trim(),user:username,pass:form.get('pass'),active:true});
+        save();renderSection();notify('Đã tạo tài khoản Sale');
+      };
+      const adminPasswordForm=el('adminPasswordForm');
+      if(adminPasswordForm)adminPasswordForm.onsubmit=event=>{
+        event.preventDefault();if(role()!=='admin')return;
+        const form=new FormData(adminPasswordForm),password=form.get('password');
+        if(password.length<8||password!==form.get('confirm'))return notify('Mật khẩu không khớp hoặc chưa đủ 8 ký tự','error');
+        state.settings.adminPass=password;save();adminPasswordForm.reset();notify('Đã cập nhật mật khẩu Chủ trọ');
+      };
+    }
+    function openRoomForm(id=''){
+      const form=el('roomForm');form.reset();form.elements.id.value=id;
+      const room=state.rooms.find(item=>item.id===id);
+      el('roomModalTitle').textContent=room?`Sửa phòng ${room.code}`:'Thêm phòng';
+      form.elements.code.value=room?.code||'';form.elements.status.value=room?.status||'available';form.elements.price.value=room?.price||0;form.elements.deposit.value=room?.deposit||0;
+      form.elements.floor.value=room?.floor||1;form.elements.area.value=room?.area||20;form.elements.tenant.value=room?.tenant||'';form.elements.phone.value=room?.phone||'';form.elements.contractEnd.value=room?.contractEnd||'';
+      form.elements.images.value=(room?.images||[]).join('\n');form.elements.videos.value=(room?.videos||[]).join('\n');form.elements.desc.value=room?.desc||'';
+      showModal('roomModal');
+    }
+    el('roomForm').onsubmit=event=>{
+      event.preventDefault();if(role()!=='admin')return;
+      const form=new FormData(event.currentTarget),id=form.get('id'),old=state.rooms.find(item=>item.id===id);
+      const code=form.get('code').trim().toUpperCase();
+      if(state.rooms.some(room=>room.code.toUpperCase()===code&&room.id!==id)){notify('Mã phòng đã tồn tại','error');return}
+      const room={id:id||`room-${Date.now()}`,code,status:form.get('status'),price:Number(form.get('price')),deposit:Number(form.get('deposit')||0),floor:Number(form.get('floor')||1),area:Number(form.get('area')||0),images:form.get('images').split('\n').map(s=>s.trim()).filter(Boolean),videos:form.get('videos').split('\n').map(s=>s.trim()).filter(Boolean),desc:form.get('desc').trim(),tenant:form.get('tenant').trim(),phone:form.get('phone').trim(),contractEnd:form.get('contractEnd')||''};
+      if(old)Object.assign(old,room);else state.rooms.push(room);
+      save();hideModal('roomModal');renderSection();notify(old?'Đã cập nhật phòng':'Đã thêm phòng');
     };
-    window.approveBooking=id=>{const b=state.bookings.find(x=>x.id===id);if(!b)return;b.status='confirmed';const r=state.rooms.find(x=>x.id===b.roomId);if(r){r.status='reserved';r.deposit=Number(b.amount||0)}save();renderGuest();renderAdmin();toast('Đã duyệt đơn đặt phòng')};
-    window.resolveTicket=id=>{const t=state.tickets.find(x=>x.id===id);if(t){t.status='done';save();renderAdmin();toast('Đã đánh dấu hoàn tất')}};
-    window.addRoom=()=>{
-      const code=prompt('Mã phòng mới','P4XX');if(!code)return;
-      const price=Number(prompt('Giá thuê','3000000')||0);
-      state.rooms.push({id:'r'+Date.now(),code:code.trim().toUpperCase(),floor:4,area:25,price,status:'available',tenant:'',phone:'',people:0,bikes:0,deposit:0,eOld:0,eNew:0,wOld:0,wNew:0,paid:0,extras:0,tenants:[],desc:'Phòng mới',amenities:['Đang cập nhật'],image:''});save();renderGuest();renderAdmin();toast('Đã thêm phòng');
+    function deleteRoom(id){
+      if(role()!=='admin')return;
+      const room=state.rooms.find(item=>item.id===id);if(!room||!confirm(`Xóa phòng ${room.code}?`))return;
+      state.rooms=state.rooms.filter(item=>item.id!==id);save();renderSection();notify('Đã xóa phòng');
+    }
+    async function shareRoom(id){
+      const room=state.rooms.find(item=>item.id===id);if(!room)return;
+      const text=`PHÒNG ${room.code} · ${statusText(room.status)}\nGiá thuê: ${money(room.price)}/tháng\nTiền cọc: ${money(room.deposit)}\nDiện tích: ${room.area||'—'} m² · Tầng ${room.floor||'—'}\n${room.desc||''}`;
+      try{await navigator.clipboard.writeText(text);notify('Đã copy thông tin phòng để gửi Zalo')}
+      catch(error){window.prompt('Copy thông tin phòng',text)}
+    }
+    function reserveRoom(id){
+      if(role()!=='sale')return;
+      const room=state.rooms.find(item=>item.id===id);if(!room||room.status==='occupied')return;
+      if(room.status==='reserved'){
+        if(room.reservedBy!==currentSale())return notify('Chỉ Sale đã giữ chỗ mới có thể bỏ giữ chỗ','error');
+        room.status='available';delete room.reservedBy;save();renderSection();notify(`Đã bỏ giữ chỗ phòng ${room.code}`);return;
+      }
+      room.status='reserved';room.reservedBy=currentSale();save();renderSection();notify(`Đã giữ chỗ phòng ${room.code}`);
+    }
+    function fillRoomSelect(selectId){
+      el(selectId).innerHTML=state.rooms.map(room=>`<option value="${esc(room.id)}">${esc(room.code)} · ${statusText(room.status)}</option>`).join('');
+    }
+    function openAppointment(){
+      if(role()!=='admin'&&role()!=='sale')return;
+      el('appointmentForm').reset();fillRoomSelect('appointmentRoom');el('appointmentForm').elements.date.value=new Date(Date.now()+86400000).toISOString().slice(0,16);showModal('appointmentModal');
+    }
+    el('appointmentForm').onsubmit=event=>{
+      event.preventDefault();if(!['admin','sale'].includes(role()))return;
+      const form=new FormData(event.currentTarget),room=state.rooms.find(item=>item.id===form.get('roomId'));
+      state.appointments.unshift({id:`appt-${Date.now()}`,name:form.get('name').trim(),phone:form.get('phone').trim(),roomId:room?.id||'',roomCode:room?.code||'',date:form.get('date'),note:form.get('note').trim(),stage:'new',sourceSale:role()==='sale'?currentSale():'admin',createdAt:new Date().toISOString()});
+      save();hideModal('appointmentModal');renderSection();notify('Đã tạo lịch hẹn mới');
     };
-    window.editRoom=id=>{
-      const r=state.rooms.find(x=>x.id===id);if(!r)return;
-      const price=prompt('Giá thuê',r.price);if(price!==null){r.price=Math.max(0,Number(price)||0)}
-      const status=prompt('Trạng thái: available, reserved, occupied',r.status);if(status&&['available','reserved','occupied'].includes(status))r.status=status;
-      const images=prompt('Link ảnh phòng (mỗi link cách nhau bằng dấu phẩy)',(r.images||[]).join(','));
-      if(images!==null)r.images=images.split(',').map(s=>s.trim()).filter(Boolean);
-      const videos=prompt('Link video phòng (mỗi link cách nhau bằng dấu phẩy)',(r.videos||[]).join(','));
-      if(videos!==null)r.videos=videos.split(',').map(s=>s.trim()).filter(Boolean);
-      save();renderGuest();renderAdmin();toast('Đã cập nhật phòng');
+    function openIssue(){
+      if(!['admin','sale'].includes(role()))return;
+      el('issueForm').reset();fillRoomSelect('issueRoom');showModal('issueModal');
+    }
+    el('issueForm').onsubmit=event=>{
+      event.preventDefault();if(!['admin','sale'].includes(role()))return;
+      const form=new FormData(event.currentTarget);
+      state.issues.unshift({id:`issue-${Date.now()}`,roomId:form.get('roomId'),title:form.get('title').trim(),description:form.get('description').trim(),createdBy:role()==='sale'?currentSale():'admin',createdAt:new Date().toLocaleString('vi-VN'),status:'open'});
+      save();hideModal('issueModal');renderSection();notify('Đã gửi báo cáo sự cố');
     };
-    window.exportData=()=>{
-      const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='phong-tro-backup.json';a.click();toast('Đã xuất sao lưu');
+    function updateStage(id,stage){
+      if(!['admin','sale'].includes(role()))return;
+      const item=state.appointments.find(record=>record.id===id);if(!item)return;
+      if(role()==='sale'&&item.sourceSale!==currentSale())return notify('Không có quyền cập nhật lịch hẹn này','error');
+      item.stage=stage;save();renderSection();notify('Đã cập nhật tiến độ');
+    }
+    function editAppointmentNote(id){
+      const item=state.appointments.find(record=>record.id===id);if(!item)return;
+      if(role()==='sale'&&item.sourceSale!==currentSale())return notify('Không có quyền cập nhật lịch hẹn này','error');
+      const note=prompt('Ghi chú chăm sóc khách',item.note||'');if(note===null)return;
+      item.note=note.trim();save();renderSection();notify('Đã lưu ghi chú');
+    }
+    function resolveIssue(id){
+      if(role()!=='admin')return;
+      const item=state.issues.find(record=>record.id===id);if(!item)return;
+      item.status='done';save();renderSection();notify('Đã xử lý sự cố');
+    }
+    function toggleSale(id){
+      if(role()!=='admin')return;
+      const sale=state.settings.sales.find(item=>item.id===id);if(!sale)return;
+      sale.active=sale.active===false;save();renderSection();notify(sale.active?'Đã mở tài khoản':'Đã khóa tài khoản');
+    }
+    function changeSalePassword(id){
+      if(role()!=='admin')return;
+      const sale=state.settings.sales.find(item=>item.id===id);if(!sale)return;
+      const password=prompt(`Mật khẩu mới cho ${sale.name} (tối thiểu 6 ký tự)`);if(password===null)return;
+      if(password.length<6)return notify('Mật khẩu cần ít nhất 6 ký tự','error');
+      sale.pass=password;save();notify('Đã đổi mật khẩu Sale');
+    }
+    function deleteSale(id){
+      if(role()!=='admin'||!confirm('Xóa tài khoản Sale này?'))return;
+      state.settings.sales=state.settings.sales.filter(item=>item.id!==id);save();renderSection();notify('Đã xóa tài khoản Sale');
+    }
+    function exportBackup(){
+      if(role()!=='admin')return;
+      const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='quan-ly-phong-tro-backup.json';link.click();URL.revokeObjectURL(url);
+    }
+    async function importBackup(file){
+      if(role()!=='admin'||!file)return;
+      try{
+        const parsed=JSON.parse(await file.text());
+        if(!parsed||Array.isArray(parsed)||!Array.isArray(parsed.rooms)||!parsed.settings||typeof parsed.settings!=='object')throw new Error('Dữ liệu sao lưu không hợp lệ');
+        const imported=normalize(parsed);
+        if(!confirm('Nhập bản sao lưu sẽ thay thế dữ liệu hiện tại. Tiếp tục?'))return;
+        state=imported;save();render();notify('Đã khôi phục dữ liệu');
+      }catch(error){console.error(error);notify('File JSON không hợp lệ','error')}
+    }
+    function updateLoginMode(){
+      const firstRun=!state.settings.adminPass;
+      el('confirmPasswordField').classList.toggle('hidden',!firstRun);
+      el('loginPassConfirm').required=firstRun;
+      el('loginPass').autocomplete=firstRun?'new-password':'current-password';
+      el('loginSubtitle').textContent=firstRun?'Thiết lập tài khoản Chủ trọ':'Không gian làm việc nội bộ';
+      el('loginForm').querySelector('button[type="submit"]').textContent=firstRun?'Tạo mật khẩu Chủ trọ':'Đăng nhập';
+      el('loginHint').textContent=firstRun?'Lần đầu sử dụng: nhập tài khoản admin, tạo mật khẩu từ 8 ký tự. Sale đăng nhập sau khi Chủ trọ tạo tài khoản.':'Chủ trọ đăng nhập bằng tài khoản quản trị. Sale sử dụng tài khoản được chủ trọ cấp.';
+    }
+    el('loginForm').onsubmit=event=>{
+      event.preventDefault();
+      const user=el('loginUser').value.trim(),password=el('loginPass').value;
+      if(!state.settings.adminPass){
+        if(user!=='admin'||password.length<8||password!==el('loginPassConfirm').value)return notify('Tài khoản phải là admin; mật khẩu từ 8 ký tự và phải khớp','error');
+        state.settings.adminPass=password;save();
+      }
+      if(login(user,password)){el('loginForm').reset();notify('Đăng nhập thành công')}
+      else notify('Sai tài khoản hoặc mật khẩu','error');
     };
-
-    document.getElementById('menuButton').onclick=()=>document.getElementById('drawer').classList.add('open');
-    document.getElementById('closeDrawer').onclick=()=>document.getElementById('drawer').classList.remove('open');
-    document.querySelector('.drawer-bg').onclick=()=>document.getElementById('drawer').classList.remove('open');
-    document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
-    document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>{
-      document.getElementById('drawer').classList.remove('open');
-      if(b.dataset.menu==='admin')location.hash='#/admin';
-      else if(b.dataset.menu==='home'){document.getElementById('guestHome').classList.remove('hidden');document.getElementById('guestSecondary').classList.add('hidden')}
-      else if(b.dataset.menu==='ticket')openTicket();
-      else showSecondary(b.dataset.menu);
-    });
-    document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-    ['search','statusFilter','priceFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',renderGuest));
-    document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
-    window.addEventListener('hashchange',route);
-    setInterval(()=>document.getElementById('clock').textContent=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()),1000);
-    if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-    renderGuest();route();
+    el('logoutBtn').onclick=logout;
+    document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>hideModal(button.dataset.close));
+    document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',event=>{if(event.target===modal)hideModal(modal.id)}));
+    window.addEventListener('hashchange',guardHash);
+    setInterval(()=>{el('liveClock').textContent=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())},1000);
+    el('liveClock').textContent=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+    if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Service worker registration failed',error));
+    if(!loggedIn()){history.replaceState(null,'','#/login');render()}else guardHash();
   </script>
 </body>
 </html>
