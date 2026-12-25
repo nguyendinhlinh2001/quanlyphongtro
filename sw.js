@@ -1,4 +1,4 @@
-const CACHE = 'qlpt-internal-v140';
+const CACHE = 'qlpt-internal-v140-ios-safe-area1';
 const ASSETS = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
